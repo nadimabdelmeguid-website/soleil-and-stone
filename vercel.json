@@ -25,5 +25,21 @@
       "destination": "/field-notes/acoustic-reality-gap/",
       "permanent": true
     }
-  ]
+  ],
+  "functions": {
+    "api/refresh-schedule.js": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "refresh-schedule-probe": {
+      "schedule": "30 8 * * *",
+      "timezone": "America/Los_Angeles",
+      "function": "api/refresh-schedule"
+    }
+  }
 }
