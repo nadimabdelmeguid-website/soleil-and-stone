@@ -36,7 +36,7 @@
     }
   },
   "schedules": {
-    "refresh-schedule-probe": {
+    "daily-production-rebuild": {
       "schedule": "30 8 * * *",
       "timezone": "America/Los_Angeles",
       "function": "api/refresh-schedule"
