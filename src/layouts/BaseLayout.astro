@@ -40,7 +40,7 @@ const {
     "Soleil & Stone",
 
   image =
-    "/brand/social-default.png",
+    "/brand/v2/social.png",
 
   imageAlt =
     "Soleil & Stone",
@@ -340,22 +340,9 @@ const structuredData = {
        BRAND / FAVICON
        ===================================================== -->
 
-  <link
-    rel="icon"
-    type="image/png"
-    href="/brand/favicon.png"
-  />
-
-  <link
-    rel="shortcut icon"
-    type="image/png"
-    href="/brand/favicon.png"
-  />
-
-  <link
-    rel="apple-touch-icon"
-    href="/brand/favicon.png"
-  />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/brand/v2/favicon.svg" />
+  <link rel="apple-touch-icon" href="/brand/v2/apple-touch-icon.png" />
 
 
 
@@ -409,13 +396,13 @@ const structuredData = {
           fontFamily: {
 
             serif: [
-              "Cinzel",
+              "Instrument Serif",
               "Georgia",
               "serif"
             ],
 
             sans: [
-              "Plus Jakarta Sans",
+              "Inter Tight",
               "Inter",
               "sans-serif"
             ]
@@ -447,7 +434,7 @@ const structuredData = {
   />
 
   <link
-    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&display=swap"
     rel="stylesheet"
   />
 
@@ -477,6 +464,23 @@ const structuredData = {
 
 
   <Footer />
+
+
+
+  <!-- Gold italic accent on the last word of each serif headline -->
+  <script is:inline>
+    document.querySelectorAll("main h1.font-serif, main h2.font-serif").forEach((heading) => {
+      if (heading.querySelector("em") || heading.classList.contains("sr-only")) return;
+      const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+      let node, last;
+      while ((node = walker.nextNode())) if (node.textContent.trim()) last = node;
+      const parts = last?.textContent.match(/^([\s\S]*?)(\S+)(\s*)$/);
+      if (!parts || heading.textContent.trim().split(/\s+/).length < 2) return;
+      const accent = document.createElement("em");
+      accent.textContent = parts[2];
+      last.replaceWith(parts[1], accent, parts[3]);
+    });
+  </script>
 
 
 
