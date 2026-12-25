@@ -1,0 +1,41 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import FieldNoteLayout from "../../../layouts/FieldNoteLayout.astro";
+
+// Placeholders are replaced in the browser with the unsaved editor content.
+const post = {
+  id: "preview",
+  body: "",
+  data: { title: "-", description: "-", category: "-", published: new Date(), author: "Nadim Abdel Meguid", readingMinutes: 1 },
+};
+---
+<BaseLayout title="Preview | Soleil & Stone" description="Private preview">
+  <meta name="robots" content="noindex, nofollow" />
+  <div id="preview-root">
+    <FieldNoteLayout post={post} images={{ cover: "/brand/social-default.png", gallery: [] }}>
+      <div></div>
+    </FieldNoteLayout>
+  </div>
+</BaseLayout>
+
+<script>
+  import { read, longDate, markdown, freezeLinks } from "../../../lib/preview.js";
+
+  const d = read();
+  if (d) {
+    const root = document.querySelector("#preview-root article")!;
+    const header = root.querySelector("header > div")!;
+    const [category, title, excerpt, meta] = [header.children[1], header.querySelector("h1")!, header.querySelector("p")!, header.lastElementChild!];
+    category.textContent = d.category || "Field Notes";
+    title.textContent = d.title || "Untitled";
+    excerpt.textContent = d.excerpt;
+    const spans = meta.querySelectorAll("span");
+    spans[0].textContent = longDate(d.published);
+    spans[2].textContent = `${d.minutes || 1} min read`;
+    const cover = root.querySelector<HTMLImageElement>("figure img")!;
+    if (d.hero) cover.src = d.hero;
+    else cover.closest("section")!.remove();
+    root.querySelector("[data-field-note-body]")!.innerHTML = markdown(d.content);
+    freezeLinks();
+  }
+</script>
