@@ -10,7 +10,7 @@
 
 .ss-home-ready > .quick-actions, .ss-home-ready > .stats-grid { display: none !important; }
 .ss-card { background: #fff; border: 1px solid #ddd8cb; padding: 18px 20px; margin-bottom: 16px; }
-.ss-card h2 { margin: 0 0 8px; font-family: "Cinzel", Georgia, serif; font-weight: 500; font-size: 17px; }
+.ss-card h2 { margin: 0 0 8px; font-family: "Instrument Serif", Georgia, serif; font-weight: 500; font-size: 17px; }
 .ss-start { display: flex; flex-wrap: wrap; gap: 10px; }
 .ss-start .input { flex: 1 1 100%; }
 .ss-row { display: flex; align-items: center; gap: 12px; border-top: 1px solid #ece8dd; padding: 10px 0; }
