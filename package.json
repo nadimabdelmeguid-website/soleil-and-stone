@@ -6,7 +6,7 @@
     "dev": "npm run sync-cms && astro dev",
     "start": "npm run sync-cms && astro dev",
     "sync-events": "tsx scripts/sync-events.ts",
-    "build": "npm run sync-cms && astro build",
+    "build": "node scripts/write-publication.mjs && npm run sync-cms && astro build",
     "preview": "astro preview",
     "sync-cms": "tsx scripts/sync-cms.ts"
   },
