@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { readCmsResource } from "./cms-read.mjs";
 
 const SUPABASE_URL =
   process.env.PUBLIC_SUPABASE_URL?.trim() ||
@@ -19,37 +20,13 @@ const EVENT_RECAPS_DIR =
   path.resolve("src/content/cms-event-recaps");
 
 
-async function supabaseFetch(
-  resource: string,
-  query = ""
-) {
-  const url =
-    `${SUPABASE_URL}/rest/v1/${resource}${query ? `?${query}` : ""}`;
-
-  const response =
-    await fetch(
-      url,
-      {
-        headers: {
-          apikey:
-            SUPABASE_KEY,
-
-          Authorization:
-            `Bearer ${SUPABASE_KEY}`,
-
-          Accept:
-            "application/json"
-        }
-      }
-    );
-
-  if (!response.ok) {
-    throw new Error(
-      `Supabase ${resource} failed: ${response.status} ${await response.text()}`
-    );
-  }
-
-  return response.json();
+function supabaseFetch(resource: string, query = "") {
+  return readCmsResource({
+    baseUrl: SUPABASE_URL,
+    key: SUPABASE_KEY,
+    resource,
+    query
+  });
 }
 
 
