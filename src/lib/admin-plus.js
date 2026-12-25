@@ -425,6 +425,83 @@ function shortenEventForm() {
   images.remove();
 }
 
+/* ---------------- Preview before publishing ---------------- */
+
+const val = (id) => document.getElementById(id)?.value.trim() ?? "";
+const mediaUrl = (id) => ctx.state.media.find((m) => String(m.id) === val(id))?.public_url ?? "";
+const lines = (text) => text.split("\n").map((l) => l.trim()).filter(Boolean);
+const pairs = (id) => lines(val(id)).map((l) => {
+  const at = l.indexOf("::");
+  return at === -1 ? [l, ""] : [l.slice(0, at).trim(), l.slice(at + 2).trim()];
+});
+// The date readers will see: the scheduled one, the original one, or today.
+function publishDate(type, items) {
+  const scheduled = val(`${type}-status`) === "scheduled" && val(`${type}-published-at`);
+  return scheduled || items.find((i) => i.id === val(`${type}-record-id`))?.published_at || new Date().toISOString();
+}
+
+const PREVIEW = {
+  event: () => ({
+    title: val("event-title"), startDate: val("event-start-date"), endDate: val("event-end-date"),
+    participation: val("event-participation"), city: val("event-city"), description: val("event-description"),
+    image: mediaUrl("event-cover-media") || val("event-image-url"),
+    partners: lines(val("event-partners")),
+    sponsors: $$("#event-sponsor-list .sponsor-name").map((i) => i.value.trim()).filter(Boolean),
+    speakers: $$("#event-speaker-list .event-speaker-card").map((c) => [".speaker-name", ".speaker-title", ".speaker-company"].map((s) => $(s, c).value.trim()).filter(Boolean).join(" · ")).filter(Boolean),
+  }),
+  "field-note": () => ({
+    title: val("field-note-title"), excerpt: val("field-note-excerpt"), category: val("field-note-category"),
+    content: val("field-note-content"), hero: mediaUrl("field-note-hero-media"),
+    minutes: val("field-note-reading-minutes"), published: publishDate("field-note", ctx.state.fieldNotes),
+  }),
+  recap: () => {
+    const event = ctx.state.events.find((e) => e.id === val("recap-event-id"));
+    const [label, name, url] = ["label", "name", "url"].map((k) => val(`recap-photo-credit-${k}`));
+    return {
+      title: val("recap-title"), eyebrow: val("recap-eyebrow"), excerpt: val("recap-excerpt"), content: val("recap-content"),
+      hero: mediaUrl("recap-hero-media"), minutes: val("recap-reading-minutes"), published: publishDate("recap", ctx.state.recaps),
+      tags: [...new Set(val("recap-tags").split(/,|\n/).map((t) => t.trim()).filter(Boolean))],
+      stats: pairs("recap-stats").map(([value, l]) => ({ value, label: l })).filter((x) => x.value),
+      links: pairs("recap-links").filter(([l, u]) => l && u).map(([l, u]) => ({ label: l, url: u })),
+      credit: label || name || url ? { label: label || "Photography", name, url } : null,
+      event: event ? { city: event.city, date: event.start_date, community: Boolean(event.community_id) } : null,
+    };
+  },
+};
+
+function closePreview() {
+  $("#ss-preview")?.remove();
+  document.removeEventListener("keydown", escapePreview, true);
+}
+const escapePreview = (e) => { if (e.key === "Escape") { e.stopPropagation(); closePreview(); } };
+
+function showPreview(type) {
+  if (!writeDraft("ss-preview", PREVIEW[type]())) return ctx.showToast("Preview could not be opened on this device.", "error");
+  closePreview();
+  const frame = el("iframe", { src: `/admin/preview/${type}/`, title: "Preview of the public page" });
+  const size = (phone) => {
+    frame.classList.toggle("ss-phone", phone);
+    bar.querySelectorAll("[data-size]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.size === (phone ? "phone" : "desktop"))));
+  };
+  const tab = (name, phone) => {
+    const b = button(name, () => size(phone), "ss-tab");
+    b.dataset.size = phone ? "phone" : "desktop";
+    return b;
+  };
+  const bar = el("div", { class: "ss-preview-bar" }, el("strong", {}, "Preview · not published"),
+    tab("Desktop", false), tab("Phone", true), button("Back to editing", closePreview, "ss-tab"));
+  document.body.append(el("div", { id: "ss-preview", role: "dialog", "aria-modal": "true", "aria-label": "Preview" }, bar, frame));
+  size(window.innerWidth <= 700);
+  document.addEventListener("keydown", escapePreview, true);
+}
+
+function addPreviewButtons() {
+  for (const [type, editor] of Object.entries(EDITORS)) {
+    const save = $(`${editor.form} [type=submit]`);
+    save?.before(button("Preview", () => showPreview(type), "secondary-button ss-preview-button"));
+  }
+}
+
 /* ---------------- Home ---------------- */
 
 const home = el("div", { id: "ss-home" });
@@ -545,6 +622,7 @@ export function initAdminPlus(context) {
     shortenEventForm();
     setupPickers();
     watchEditors();
+    addPreviewButtons();
   }
   renderHome();
   initialStatus();
