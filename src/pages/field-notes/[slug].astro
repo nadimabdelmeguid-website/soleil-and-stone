@@ -132,7 +132,7 @@ const relatedEvents = (post.data.relatedEvents || [])
 
 const siteOrigin =
   Astro.site?.origin ??
-  "https://soleilandstone.co";
+  "https://www.soleilandstone.co";
 
 
 const seoTitle =
@@ -216,7 +216,7 @@ const articleSchema = {
       post.data.author,
 
     url:
-      "https://soleilandstone.co/"
+      `${siteOrigin}/`
   },
 
   publisher: {
@@ -227,7 +227,7 @@ const articleSchema = {
       "Soleil & Stone",
 
     url:
-      "https://soleilandstone.co/",
+      `${siteOrigin}/`,
 
     logo: {
       "@type":
