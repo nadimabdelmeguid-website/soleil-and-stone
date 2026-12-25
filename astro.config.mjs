@@ -2,9 +2,11 @@ import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
-  site: "https://soleilandstone.co",
+  site: "https://www.soleilandstone.co",
 
   integrations: [
-    sitemap()
+    sitemap({
+      filter: (url) => !/^\/admin(?:\/|$)/.test(new URL(url).pathname),
+    })
   ]
 });
