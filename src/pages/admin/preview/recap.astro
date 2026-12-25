@@ -1,0 +1,91 @@
+---
+// Renders the real recap page with placeholder values, then the browser swaps in the editor content.
+import { getCollection } from "astro:content";
+import RecapPage from "../../event-recaps/[slug].astro";
+import { events } from "../../../data/events.cms";
+
+const [first] = await getCollection("eventRecaps");
+const event = events.find((e) => e.communityId && e.city) ?? events[0];
+const post = first && {
+  ...first,
+  data: {
+    ...first.data,
+    eventId: event?.id, title: "-", eyebrow: "-", excerpt: "-", readingMinutes: 1, published: new Date(),
+    tags: ["-"], stats: [{ value: "-", label: "-" }], links: [{ label: "-", url: "https://example.com" }],
+    photoCredit: { label: "-", name: "-", url: "https://example.com" },
+    heroImage: "/brand/social-default.png", seoTitle: "Preview | Soleil & Stone", seoDescription: "Private preview",
+  },
+};
+---
+<meta name="robots" content="noindex, nofollow" />
+<div id="preview-root">{post ? <RecapPage post={post} /> : <p>No preview available yet.</p>}</div>
+
+<script>
+  import { read, longDate, markdown, freezeLinks } from "../../../lib/preview.js";
+
+  const d = read();
+  const article = document.querySelector("#preview-root article");
+  if (d && article) {
+    const $ = (s: string) => article.querySelector<HTMLElement>(s);
+    const header = $("header > div")!;
+    const meta = header.children[1].querySelectorAll("span");
+    meta[0].textContent = d.eyebrow || "Event Recap";
+    meta[1].textContent = longDate(d.published);
+    meta[3].textContent = `${d.minutes || 1} min read`;
+    header.querySelector("h1")!.textContent = d.title || "Untitled";
+    header.querySelector("h1 + p")!.textContent = d.excerpt;
+
+    const eventRow = header.querySelector("h1 + p + div");
+    if (eventRow && !d.event) eventRow.remove();
+    else if (eventRow) {
+      const link = eventRow.querySelector("a");
+      eventRow.querySelectorAll(":scope > span").forEach((n) => n.remove());
+      const spans = [d.event.city, longDate(d.event.date)].filter(Boolean).map((text) => Object.assign(document.createElement("span"), { textContent: text }));
+      eventRow.prepend(...spans);
+      if (!d.event.community) link?.remove();
+    }
+
+    const sections = Array.from(article.children) as HTMLElement[];
+    const hero = $("figure img") as HTMLImageElement | null;
+    if (hero) { if (d.hero) hero.src = d.hero; else hero.closest("figure")!.parentElement!.remove(); }
+
+    // Repeating blocks: keep the styled first item as a pattern.
+    const repeat = (container: Element, items: any[], fill: (node: HTMLElement, item: any) => void) => {
+      const pattern = container.firstElementChild as HTMLElement;
+      container.replaceChildren(...items.map((item) => { const node = pattern.cloneNode(true) as HTMLElement; fill(node, item); return node; }));
+    };
+    const stats = sections.find((s) => s.tagName === "SECTION" && s.querySelector(".sm\\:grid-cols-3"));
+    if (stats) {
+      if (!d.stats.length) stats.remove();
+      else repeat(stats.firstElementChild!, d.stats, (n, s) => { n.children[0].textContent = s.value; n.children[1].textContent = s.label; });
+    }
+
+    const body = $(".event-recap-body")!;
+    body.innerHTML = markdown(d.content);
+    const extras = Array.from(body.parentElement!.children).slice(1) as HTMLElement[];
+    const linkBlock = extras.find((n) => n.querySelector("a"));
+    const tagBlock = extras.find((n) => n !== linkBlock);
+    if (linkBlock) {
+      if (!d.links.length) linkBlock.remove();
+      else repeat(linkBlock.lastElementChild!, d.links, (n, l) => { n.firstChild!.textContent = l.label; });
+    }
+    if (tagBlock) {
+      if (!d.tags.length) tagBlock.remove();
+      else repeat(tagBlock, d.tags, (n, t) => { n.textContent = t; });
+    }
+
+    const credit = sections.find((s) => s.textContent!.includes("for capturing the night"));
+    const hasImages = d.hero || /!\[[^\]]*\]\([^)]+\)/.test(d.content);
+    if (credit) {
+      if (!d.credit || !hasImages) credit.remove();
+      else {
+        credit.querySelector("span")!.textContent = d.credit.label;
+        const name = credit.querySelector("p a")!;
+        name.textContent = d.credit.name;
+        const site = credit.querySelector(":scope > div > a");
+        if (site) { if (d.credit.url) site.firstChild!.textContent = new URL(d.credit.url, location.href).hostname.replace(/^www\./, ""); else site.remove(); }
+      }
+    }
+    freezeLinks();
+  }
+</script>
