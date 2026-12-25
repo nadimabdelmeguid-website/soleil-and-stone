@@ -20,6 +20,16 @@ const isLocal = () => ["localhost", "127.0.0.1"].includes(location.hostname);
 export const isPreview = () => !PRODUCTION_HOSTS.includes(location.hostname) && !isLocal();
 export const adminRedirect = (production) => (isPreview() ? `${location.origin}/admin/` : production);
 
+// Google sign-in always returns to the live site, so previews use the emailed code instead.
+if (typeof document !== "undefined") {
+  document.addEventListener("click", (event) => {
+    if (!isPreview() || !event.target.closest?.("#google-login-button")) return;
+    event.stopImmediatePropagation();
+    event.preventDefault();
+    location.assign("/admin/login/");
+  }, true);
+}
+
 let ctx = null;
 
 /* ---------------- Publishing ---------------- */
