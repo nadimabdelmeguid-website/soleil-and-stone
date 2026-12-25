@@ -6359,6 +6359,8 @@ const supabasePublishableKey =
     <script>
       import { createClient } from "@supabase/supabase-js";
       import { ventureWorkspaceConfig, ventureTemplateConfig } from "../../lib/venture-admin-config.js";
+      import { initAdminPlus, cmsFetch, draftSaved, adminRedirect } from "../../lib/admin-plus.js";
+      import "../../lib/admin-plus.css";
 
       const authRoot = document.getElementById("login-form");
       const supabaseUrl = authRoot?.dataset.supabaseUrl || "";
@@ -6369,6 +6371,7 @@ const supabasePublishableKey =
           supabaseUrl,
           supabasePublishableKey,
           {
+            global: { fetch: cmsFetch },
             auth: {
               persistSession:
                 true,
@@ -6641,7 +6644,7 @@ const supabasePublishableKey =
         setAuthMessage("Redirecting to Google sign-in...");
 
         const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-        const redirectTo = isLocal ? window.location.origin + "/admin/" : PRODUCTION_ADMIN_REDIRECT;
+        const redirectTo = isLocal ? window.location.origin + "/admin/" : adminRedirect(PRODUCTION_ADMIN_REDIRECT);
 
         const { error } = await supabase.auth.signInWithOAuth({
           provider: "google",
@@ -7470,6 +7473,11 @@ const supabasePublishableKey =
             $("#sidebar-venture-name").textContent = "SOLEIL & STONE";
             $("#sidebar-venture-subtitle").textContent = "Website Administration";
             openSection("dashboard");
+            initAdminPlus({
+              supabase, state, openEventModal, openFieldNoteModal, openRecapModal, openSection,
+              getContentMissingFields, importEventFromUrl, addEventSpeakerEntry, addEventSponsorEntry,
+              syncEventConditionalFields, renderEventAdditionalImage, showToast
+            });
           })();
 
 
@@ -7926,6 +7934,7 @@ const supabasePublishableKey =
          ===================================================== */
 
       function refreshCounts() {
+        queueMicrotask(() => document.dispatchEvent(new CustomEvent("admin:rendered")));
 
         const values = {
           events:
@@ -8285,6 +8294,7 @@ const supabasePublishableKey =
 
 
       function renderRecentContent() {
+        queueMicrotask(() => document.dispatchEvent(new CustomEvent("admin:rendered")));
 
         const allItems = [
           ...state.events.map(
@@ -10392,6 +10402,7 @@ const supabasePublishableKey =
           );
         }
 
+        draftSaved("event");
         closeModal("event");
 
         showToast(
@@ -10448,6 +10459,7 @@ const supabasePublishableKey =
           throw error;
         }
 
+        draftSaved("event");
         closeModal("event");
 
         showToast(
@@ -10806,6 +10818,7 @@ const supabasePublishableKey =
         );
 
 
+        draftSaved("field-note");
         closeModal("field-note");
         showToast(existingId ? "Field Note updated." : "Field Note created.");
         await loadFieldNotes();
@@ -11248,6 +11261,7 @@ const supabasePublishableKey =
         }
 
 
+        draftSaved("recap");
         closeModal("recap");
         showToast(existingId ? "Recap updated." : "Recap created.");
         await loadRecaps();
@@ -14863,7 +14877,7 @@ const supabasePublishableKey =
           eyebrow:
             "Overview",
           title:
-            "Dashboard",
+            "Home",
           subtitle:
             "Manage Soleil & Stone content from one place."
         },
