@@ -156,7 +156,7 @@ textarea {
   margin-bottom: 1.25rem;
 
   font-family:
-    "Cinzel",
+    "Instrument Serif",
     Georgia,
     serif;
 
@@ -185,7 +185,7 @@ textarea {
   margin-bottom: 1rem;
 
   font-family:
-    "Cinzel",
+    "Instrument Serif",
     Georgia,
     serif;
 
@@ -346,7 +346,7 @@ textarea {
     var(--brand-gold);
 
   font-family:
-    "Cinzel",
+    "Instrument Serif",
     Georgia,
     serif;
 
@@ -443,4 +443,43 @@ textarea {
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background:
     var(--brand-gold);
+}
+
+
+/* =========================================================
+   SITE TYPE: display serif with gold italic accents
+   ========================================================= */
+
+.font-serif {
+  font-weight: 400 !important;
+  letter-spacing: -0.01em !important;
+  text-transform: none !important;
+  font-synthesis: none;
+}
+
+h1.font-serif, h2.font-serif { line-height: 1.04 !important; }
+
+h1.font-serif em, h2.font-serif em {
+  font-style: italic;
+  color: var(--brand-gold);
+}
+
+/* Instrument Serif runs small, so each step is sized up. */
+.font-serif.text-lg { font-size: 1.4rem; }
+.font-serif.text-xl { font-size: 1.55rem; }
+.font-serif.text-2xl { font-size: 1.9rem; }
+.font-serif.text-3xl { font-size: 2.6rem; }
+.font-serif.text-4xl { font-size: 3.4rem; }
+
+@media (min-width: 640px) {
+  .font-serif.sm\:text-2xl { font-size: 1.9rem; }
+  .font-serif.sm\:text-3xl { font-size: 2.6rem; }
+  .font-serif.sm\:text-4xl { font-size: 3.4rem; }
+  .font-serif.sm\:text-5xl { font-size: 4.4rem; }
+}
+
+@media (min-width: 1024px) {
+  .font-serif.lg\:text-4xl { font-size: 3.4rem; }
+  .font-serif.lg\:text-5xl { font-size: 4.4rem; }
+  .font-serif.lg\:text-6xl { font-size: 5.6rem; }
 }
