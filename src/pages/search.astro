@@ -33,7 +33,7 @@ const eventItems = events.map((event) => ({
   description: event.description || "",
   meta: [event.city, event.typeLabel].filter(Boolean).join(" · "),
   url: `/fieldwork/?event=${encodeURIComponent(event.id)}`,
-  search: [event.title, event.description, event.city, event.venue, event.typeLabel, ...(event.sponsors || []), ...(event.partners || [])].filter(Boolean).join(" ").toLowerCase()
+  search: [event.title, event.description, event.fullDescription, event.city, event.venue, event.typeLabel, ...(event.sponsors || []), ...(event.partners || [])].filter(Boolean).join(" ").toLowerCase()
 }));
 
 const searchItems = [...fieldNotes, ...eventRecaps, ...eventItems];
