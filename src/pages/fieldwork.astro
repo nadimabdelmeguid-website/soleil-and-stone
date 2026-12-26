@@ -531,6 +531,14 @@ function labelFor(
   }
 
 
+  /* Not over yet: he is planning to go, he has not attended. */
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
+
+  if ((event.endDate || event.startDate) >= today) {
+    return "Planning to attend";
+  }
+
+
   return "Attended";
 
 }
