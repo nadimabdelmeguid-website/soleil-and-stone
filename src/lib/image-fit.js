@@ -62,10 +62,10 @@ export async function swapImage(supabase, file) {
   if (!path) throw new Error("No website image has that file name.");
   const { data: original, error: readError } = await supabase.storage.from(PUBLIC_BUCKET).download(path);
   if (readError) throw readError;
-  if (file.size >= original.size) throw new Error("That copy isn't smaller.");
+  if (file.size > original.size) throw new Error("That copy isn't smaller.");
   await keepOriginal(supabase, path, original);
   const { error } = await supabase.storage.from(PUBLIC_BUCKET)
-    .update(path, file, { contentType: type, cacheControl: "31536000" });
+    .update(path, await file.arrayBuffer(), { contentType: type, cacheControl: "31536000" });
   if (error) throw error;
   await supabase.from("media").update({ file_size: file.size, mime_type: type }).eq("storage_path", path);
   return `${path}: ${Math.round(original.size / 1000)} KB to ${Math.round(file.size / 1000)} KB`;
