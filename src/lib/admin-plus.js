@@ -408,7 +408,7 @@ function shortenEventForm() {
     fieldOf("event-cover-media"),
     byId("industry-event-logo-field"), byId("hardware-community-image-field"));
   const fold = (title, ...nodes) => el("details", { class: "ss-fold" }, el("summary", {}, title), el("div", { class: "form-grid" }, ...nodes));
-  const description = fold("Description", fieldOf("event-description"));
+  const description = fold("Description", fieldOf("event-description"), fieldOf("event-full-description"));
   const place = fold("Location", ...["event-venue", "event-city", "event-region", "event-country", "event-address"].map(fieldOf));
   const more = fold("Label, button and extra image", fieldOf("event-status"), fieldOf("event-type-label"), fieldOf("event-button-label"), byId("event-image-url").closest(".form-field"));
   const hosted = byId("hosted-event-section");
