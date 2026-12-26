@@ -26,12 +26,49 @@ async function eventshipList(): Promise<string> {
   }
 }
 
+// Eventship pages that were listed publicly on Dec 26, 2026. If one of these
+// later drops out of the sitemap, it was removed. Unlisted and invite-only
+// events never appear there, so they are only hidden on a real 404.
+const LISTED_EVENTSHIP = new Set(`07-16-25-hussein-s-startup-mixer-july-2025
+10-07-25-seamless-connections-ai-powered-matchmaking-between-startups-and-experts
+11-13-25-san-diego-medtech-mixer
+11-20-25-san-diego-s-fastest-growing-business-networking-group
+11-21-25-a-tea-chat-for-life-sciences-maggie-teske-the-invention-of-tarragon
+agentic-coding-cloudflare-wrangler
+find-the-demand
+founder-fridays-1
+founder-fridays-6
+founders-fire-daytime-demo-day
+global-locals-mixer-burgers-edition
+global-locals-taco-tuesday-birthday-edition
+how-to-find-good-business-ideas
+howl-house-san-diego-s-top-tech-party
+howl-o-ween-presented-by-howl-house
+hussein-s-north-county-sd-startup-mixer-feb-2026
+hussein-s-north-county-sd-startup-mixer-jan-2026
+hussein-s-north-county-sd-startup-mixer-march-2026
+in-n-out-cookout-open-house
+san-diego-county-startup-mixer
+san-diego-county-startup-mixer-1
+san-diego-county-startup-mixer-2
+san-diego-county-startup-mixer-3
+san-diego-county-startup-mixer-4
+san-diego-county-startup-mixer-5
+san-diego-county-startup-mixer-6
+san-diego-county-startup-mixer-7
+san-diego-county-startup-mixer-8
+san-diego-county-startup-mixer-9
+san-diego-county-startup-mixer-copy
+san-diego-medtech-mixer
+san-diego-medtech-mixer-2
+the-insider-series-u-s-workplace-culture-confidence-for-international-professionals
+vibecraft-slopathon-compete-for-a-chance-to-win-big`.split("\n"));
+
 export async function findDeadLinks(
-  events: { url?: string | null; start_date?: string | null }[]
+  events: { url?: string | null }[]
 ): Promise<Set<string>> {
   const dead = new Set<string>();
   const sitemap = await eventshipList();
-  const cutoff = Date.now() - 14 * 86400000;
   const queue = events.filter((event) => event.url && /^https?:/.test(event.url));
 
   async function worker() {
@@ -45,12 +82,11 @@ export async function findDeadLinks(
           dead.add(url);
         } else if (response.status === 403 && sitemap) {
           const parsed = new URL(url);
-          // Past events only: a new listing can take a while to reach the sitemap.
+          const slug = parsed.pathname.replace("/event/", "");
           if (
             parsed.hostname.endsWith("eventship.com") &&
-            event.start_date &&
-            Date.parse(event.start_date) < cutoff &&
-            !sitemap.includes(`eventship.com${parsed.pathname}<`)
+            LISTED_EVENTSHIP.has(slug) &&
+            !sitemap.includes(`eventship.com/event/${slug}<`)
           ) {
             dead.add(url);
           }
