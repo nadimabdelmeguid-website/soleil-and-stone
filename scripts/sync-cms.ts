@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { readCmsResource } from "./cms-read.mjs";
+import { findDeadLinks } from "./dead-links";
 
 const SUPABASE_URL =
   process.env.PUBLIC_SUPABASE_URL?.trim() ||
@@ -283,6 +284,11 @@ async function main() {
     ]);
 
 
+  const deadLinks = await findDeadLinks(events);
+  if (deadLinks.size) {
+    console.log(`Hiding ${deadLinks.size} dead event link(s):`, [...deadLinks]);
+  }
+
   const mediaById =
     new Map(
       media.map(
@@ -461,8 +467,11 @@ async function main() {
           description:
             event.description || undefined,
 
+          fullDescription:
+            event.full_description || undefined,
+
           url:
-            event.url || "#",
+            (event.url && !deadLinks.has(event.url)) ? event.url : "",
 
           buttonLabel:
             event.button_label || undefined,
