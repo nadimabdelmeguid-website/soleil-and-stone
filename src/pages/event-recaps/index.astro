@@ -1,10 +1,17 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { events } from "../../data/events.cms";
+
+/* Dates shown here are when the event happened, not when the recap was published. */
+const eventDate = (post: { data: { eventId: string; published: Date } }) => {
+  const start = events.find((event) => event.id === post.data.eventId)?.startDate;
+  return start ? new Date(`${start}T12:00:00Z`) : post.data.published;
+};
 
 const posts = (await getCollection("eventRecaps"))
   .filter((post) => !post.data.draft)
-  .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+  .sort((a, b) => eventDate(b).getTime() - eventDate(a).getTime());
 
 const [lead, ...rest] = posts;
 
@@ -34,7 +41,7 @@ const month = (date: Date) =>
           {lead.data.heroImage && <img src={lead.data.heroImage} alt="" />}
         </div>
         <div class="er-over">
-          <span>Latest · {month(lead.data.published)}</span>
+          <span>Latest · {month(eventDate(lead))}</span>
           <h2 class="font-serif">{lead.data.title}</h2>
           {leadQuote ? <q>{leadQuote}</q> : <p>{lead.data.excerpt}</p>}
         </div>
@@ -47,7 +54,7 @@ const month = (date: Date) =>
           {post.data.heroImage && <img src={post.data.heroImage} alt="" loading="lazy" />}
         </div>
         <h2 class="font-serif">{post.data.title}</h2>
-        <span>{month(post.data.published)} →</span>
+        <span>{month(eventDate(post))} →</span>
       </a>
     ))}
 
