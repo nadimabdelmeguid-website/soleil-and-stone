@@ -405,24 +405,78 @@ function shortenEventForm() {
   const essentials = el("div", { class: "form-grid ss-essentials" },
     fieldOf("event-title"), fieldOf("event-start-date"), fieldOf("event-end-date"),
     fieldOf("event-participation"), fieldOf("event-community"), fieldOf("event-type"),
-    fieldOf("event-status"), fieldOf("event-cover-media"),
+    fieldOf("event-cover-media"),
     byId("industry-event-logo-field"), byId("hardware-community-image-field"));
   const fold = (title, ...nodes) => el("details", { class: "ss-fold" }, el("summary", {}, title), el("div", { class: "form-grid" }, ...nodes));
   const description = fold("Description", fieldOf("event-description"));
   const place = fold("Location", ...["event-venue", "event-city", "event-region", "event-country", "event-address"].map(fieldOf));
-  const more = fold("Label, button and extra image", fieldOf("event-type-label"), fieldOf("event-button-label"), byId("event-image-url").closest(".form-field"));
+  const more = fold("Label, button and extra image", fieldOf("event-status"), fieldOf("event-type-label"), fieldOf("event-button-label"), byId("event-image-url").closest(".form-field"));
   const hosted = byId("hosted-event-section");
   $(".form-section-body", hosted).prepend(el("div", { class: "form-grid" }, byId("event-registrations-field"), byId("event-attendees-field")));
 
   // Anything not placed above (e.g. the Feature switch) moves into the last fold; nothing is dropped.
   [location, images].forEach((section) => $$(".form-section-body .form-grid > *", section).forEach((n) => $(".form-grid", more).append(n)));
   [location, images].forEach((section) => $$(".form-section-body > :not(.form-grid)", section).forEach((n) => $(".form-grid", more).append(n)));
-  $("summary", more).textContent = "Label, button, feature and extra image";
+  $("summary", more).textContent = "Unpublish, label, button and extra image";
 
   details.replaceWith(essentials);
   essentials.after(description, place, hosted, more);
   location.remove();
   images.remove();
+}
+
+/* ---------------- Articles: title, photo, text first ---------------- */
+
+function simplifyArticle(type) {
+  const body = $(`${EDITORS[type].form} .modal-body`);
+  const fieldOf = (id) => document.getElementById(id)?.closest(".form-field");
+  const keys = type === "recap"
+    ? ["recap-title", "recap-event-id", "recap-hero-media", "recap-content", "recap-picture-list", "recap-excerpt"]
+    : ["field-note-title", "field-note-category", "field-note-hero-media", "field-note-content", "field-note-picture-list", "field-note-excerpt"];
+  const main = keys.map(fieldOf).filter(Boolean);
+  main.forEach((n) => n.classList.add("full"));
+  const essentials = el("div", { class: "form-grid ss-essentials" }, ...main);
+  const rest = Array.from(body.children).filter((n) => !n.classList.contains("ss-note"));
+  const more = el("details", { class: "ss-fold" }, el("summary", {}, "More options: schedule, unpublish, search settings"), el("div", { class: "ss-fold-body" }, ...rest));
+  body.append(essentials, more);
+}
+
+/* ---------------- One Publish button ---------------- */
+
+const STATE_LIST = { event: "events", "field-note": "fieldNotes", recap: "recaps" };
+const publishers = [];
+
+function addPublishButton(type) {
+  const editor = EDITORS[type];
+  const form = $(editor.form);
+  const save = $("[type=submit]", form);
+  const select = document.getElementById(`${type}-status`);
+  const savedStatus = () => ctx.state[STATE_LIST[type]].find((i) => String(i.id) === $(editor.record).value)?.status;
+  const choose = (value) => { select.value = value; select.dispatchEvent(new Event("change", { bubbles: true })); };
+  const publish = button("Publish", () => {
+    if (!form.reportValidity()) return;
+    choose("published");
+    form.requestSubmit(save);
+  }, "primary-button ss-publish");
+  save.after(publish);
+  // "Save draft" must never publish, even after a Publish attempt that failed.
+  save.addEventListener("click", () => { if (select.value === "published" && savedStatus() !== "published") choose("draft"); });
+  publishers.push(() => {
+    const value = select.value;
+    const live = savedStatus() === "published";
+    const offer = value !== "scheduled" && value !== "archived" && !live;
+    publish.hidden = !offer;
+    publish.disabled = save.disabled;
+    save.classList.toggle("primary-button", !offer);
+    save.classList.toggle("secondary-button", offer);
+    const label = offer ? "Save draft" : value === "scheduled" ? "Schedule" : live && value === "published" ? "Update" : live && value === "draft" ? "Unpublish" : "Save";
+    if (!save.disabled && save.textContent.trim() !== label) save.textContent = label;
+  });
+}
+
+function setupPublishing() {
+  Object.keys(EDITORS).forEach(addPublishButton);
+  setInterval(() => publishers.forEach((sync) => sync()), 300);
 }
 
 /* ---------------- Preview before publishing ---------------- */
@@ -543,14 +597,78 @@ async function createFromLink(input) {
   await ctx.importEventFromUrl();
 }
 
-const linkInput = el("input", { class: "input", type: "url", placeholder: "Paste an event link (Luma, Eventship, Meetup)", "data-plus": "", "aria-label": "Event link" });
+const linkInput = el("input", { class: "input", type: "url", placeholder: "Or paste a Luma, Eventship or Meetup link", "data-plus": "", "aria-label": "Event link" });
 linkInput.addEventListener("keydown", (e) => { if (e.key === "Enter") createFromLink(linkInput); });
-const starter = el("section", { class: "ss-card ss-start" }, linkInput,
-  button("Create event", () => createFromLink(linkInput), "primary-button"),
-  button("+ Blank event", () => ctx.openEventModal("")),
-  button("+ Field Note", () => ctx.openFieldNoteModal("")),
-  button("+ Recap", () => ctx.openRecapModal("")),
-  button("↑ Media", () => $('[data-quick-action="media"], [data-section="media"]')?.click()));
+const tile = (title, sub, onclick) => el("button", { type: "button", class: "ss-tile", onclick }, el("strong", {}, title), el("span", {}, sub));
+const headline = el("h2", { class: "ss-headline" }, "What are you ", el("em", {}, "adding?"));
+const starter = el("section", { class: "ss-start" }, headline,
+  el("div", { class: "ss-tiles" },
+    tile("Event", "Date, place, picture", () => ctx.openEventModal("")),
+    tile("Field Note", "Write an article", () => ctx.openFieldNoteModal("")),
+    tile("Recap", "After an event", () => ctx.openRecapModal("")),
+    tile("Photo", "Photos and logos", () => $('[data-section="media"]').click())),
+  el("div", { class: "ss-import" }, linkInput, button("Import", () => createFromLink(linkInput), "primary-button")));
+
+/* ---------------- Website-style header ---------------- */
+
+function setupHeader() {
+  const sidebar = $("#sidebar");
+  const nav = $("#website-sidebar-nav");
+  const item = (key) => $(`[data-section="${key}"]`, nav);
+  const label = (key, text) => { const span = item(key)?.querySelector("span"); if (span) span.textContent = text; };
+  label("field-notes", "Field Notes");
+  label("recaps", "Recaps");
+  label("media", "Photos");
+  const more = el("details", { class: "ss-more-menu" }, el("summary", {}, "More"), el("div", {}));
+  ["features", "communities", "organizations", "people", "evidence"].forEach((k) => item(k) && more.lastChild.append(item(k)));
+  const signout = $("#signout-button");
+  more.lastChild.append(signout);
+  signout.className = "nav-button";
+  $$(".sidebar-group-label", nav).forEach((n) => n.remove());
+  nav.append(more, el("a", { class: "ss-view", href: "/", target: "_blank", rel: "noopener" }, "View site"));
+  const toggle = el("button", { type: "button", class: "ss-burger", "aria-label": "Menu", onclick: () => sidebar.classList.toggle("open") }, "\u2630");
+  const brand = $(".admin-brand", sidebar);
+  brand.replaceChildren(el("img", { src: "/brand/v2/lockup.png", alt: "Soleil & Stone" }));
+  brand.after(toggle);
+  nav.addEventListener("click", (e) => { if (e.target.closest(".nav-button")) { more.open = false; sidebar.classList.remove("open"); window.scrollTo(0, 0); } });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".ss-more-menu")) more.open = false; });
+}
+
+/* ---------------- Pictures on list rows, whole row opens ---------------- */
+
+const THUMB_KEYS = { "data-edit-event": "events", "data-edit-field-note": "fieldNotes", "data-edit-recap": "recaps" };
+
+function decorateRows() {
+  for (const [attr, list] of Object.entries(THUMB_KEYS)) {
+    $$(`.content-row [${attr}]`).forEach((edit) => {
+      const row = edit.closest(".content-row");
+      if (row.dataset.ssDone) return;
+      row.dataset.ssDone = "1";
+      const record = ctx.state[list].find((i) => String(i.id) === edit.getAttribute(attr));
+      const mediaId = record?.cover_media_id || record?.hero_media_id;
+      const url = ctx.state.media.find((m) => String(m.id) === String(mediaId))?.public_url || record?.image_url;
+      row.prepend(url ? el("img", { class: "ss-row-img", src: url, alt: "", loading: "lazy" }) : el("span", { class: "ss-row-img", "aria-hidden": "true" }));
+      row.addEventListener("click", (e) => { if (!e.target.closest("button, a, input, select")) edit.click(); });
+    });
+  }
+}
+
+function watchLists() {
+  ["events-list", "field-notes-list", "recaps-list"].forEach((id) => {
+    const list = document.getElementById(id);
+    if (list) new MutationObserver(decorateRows).observe(list, { childList: true });
+  });
+}
+
+/* ---------------- Fewer upload fields up front ---------------- */
+
+function shortenUpload() {
+  const panel = $("#section-media .upload-panel");
+  if (!panel) return;
+  const fields = ["media-kind", "media-publish-targets", "media-alt-text", "media-credit"].map((id) => document.getElementById(id)?.parentElement);
+  const fold = el("details", { class: "ss-fold" }, el("summary", {}, "More options"), el("div", {}, ...fields.filter(Boolean)));
+  $("#upload-media-button").before(fold);
+}
 
 function renderHome() {
   if (homeQueued) return;
@@ -584,15 +702,15 @@ function renderHome() {
         .map((i) => ({ at: i.published_at, type: TYPE[i.contentSection], id: i.id, title: i.title, sub: `${day(i.published_at)} · scheduled post` })),
     ].sort((a, b) => String(a.at).localeCompare(String(b.at))).slice(0, 5);
 
-    const shown = showAllAttention ? attention : attention.slice(0, 4);
+    const shown = showAllAttention ? attention : attention.slice(0, 3);
     home.replaceChildren(...[
       drafts.length ? card("Unfinished", ...drafts.map((d) => row(d.title || `Untitled ${EDITORS[d.type].label}`, `${EDITORS[d.type].label} · ${clock(d.at)}`,
         button("Continue", () => EDITORS[d.type].open(d.id)),
         button("Discard", () => { if (confirm("Discard this unsaved draft?")) { localStorage.removeItem(d.key); renderHome(); } }, "ss-link")))) : null,
-      attention.length ? card(`Needs attention · ${attention.length}`,
+      attention.length ? card(`To fix · ${attention.length}`,
         ...shown.map((i) => row(i.title, `${EDITORS[TYPE[i.contentSection]].label} · missing ${i.missing.join(", ").toLowerCase()}`,
           button(/image|logo/i.test(i.missing[0]) ? "Add image" : "Fix", () => openAndFocus(TYPE[i.contentSection], i.id, FIELDS[i.contentSection][i.missing[0]])))),
-        attention.length > 4 ? button(showAllAttention ? "Show fewer" : `Show all ${attention.length}`, () => { showAllAttention = !showAllAttention; renderHome(); }, "ss-link") : null) : null,
+        attention.length > 3 ? button(showAllAttention ? "Show fewer" : `Show all ${attention.length}`, () => { showAllAttention = !showAllAttention; renderHome(); }, "ss-link") : null) : null,
       coming.length ? card("Coming up", ...coming.map((c) => row(c.title, c.sub, button("Edit", () => EDITORS[c.type].open(c.id))))) : null,
     ].filter(Boolean));
     const count = $("#ss-home-count");
@@ -601,11 +719,14 @@ function renderHome() {
 }
 
 function setupHome() {
+  setupHeader();
+  watchLists();
+  shortenUpload();
   const dashboard = $("#section-dashboard");
   dashboard.prepend(starter, home);
   dashboard.classList.add("ss-home-ready");
   const nav = $('[data-section="dashboard"]');
-  if (nav) nav.replaceChildren(el("span", {}, "Home"), el("span", { id: "ss-home-count", class: "nav-count" }));
+  if (nav) nav.replaceChildren(el("span", {}, "Home"));
   document.addEventListener("admin:rendered", renderHome);
 }
 
@@ -623,6 +744,9 @@ export function initAdminPlus(context) {
     setupPickers();
     watchEditors();
     addPreviewButtons();
+    simplifyArticle("field-note");
+    simplifyArticle("recap");
+    setupPublishing();
   }
   renderHome();
   initialStatus();
