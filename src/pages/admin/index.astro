@@ -8115,7 +8115,7 @@ const supabasePublishableKey =
             missing.push("Location");
           }
 
-          if (!item.cover_media_id) {
+          if (!item.cover_media_id && !item.image_url) {
             missing.push("Primary image");
           }
 
