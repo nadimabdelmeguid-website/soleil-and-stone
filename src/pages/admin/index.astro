@@ -4459,7 +4459,7 @@ const supabasePublishableKey =
           <div class="form-section import-section">
             <div class="form-section-header">
               <h3 class="form-section-title">
-                Import From Event URL
+                Import From Event URL (optional)
               </h3>
               <p class="form-section-copy">
                 Paste the public event page first. We will use it to prefill as much as possible.
@@ -4698,6 +4698,10 @@ const supabasePublishableKey =
                     id="event-description"
                     class="textarea"
                   ></textarea>
+                </div>
+                <div class="form-field full">
+                  <label class="label" for="event-full-description">Full description (kept on your site)</label>
+                  <textarea id="event-full-description" class="textarea" rows="10"></textarea>
                 </div>
               </div>
             </div>
@@ -10090,6 +10094,9 @@ const supabasePublishableKey =
           $("#event-description").value =
             event.description || "";
 
+          $("#event-full-description").value =
+            event.full_description || "";
+
           $("#event-venue").value =
             event.venue || "";
 
@@ -10244,6 +10251,9 @@ const supabasePublishableKey =
               : null,
           description:
             $("#event-description").value.trim() ||
+            null,
+          full_description:
+            $("#event-full-description").value.trim() ||
             null,
           venue:
             $("#event-venue").value.trim() ||
@@ -11939,7 +11949,6 @@ const supabasePublishableKey =
         const evidence = evidenceFor("event", event.id);
         const types = new Set(evidence.filter((item) => item.status !== "archived").map((item) => item.evidence_type));
         const gaps = [];
-        if (!event.url && !types.has("event-page")) gaps.push("event page");
         if (!event.cover_media_id && !event.image_url && !types.has("photo")) gaps.push("photos");
         if (event.registrations == null && !types.has("metric")) gaps.push("registration/attendance proof");
         if (!types.has("confirmation") && !types.has("document")) gaps.push("supporting confirmation");

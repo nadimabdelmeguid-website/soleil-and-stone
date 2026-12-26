@@ -46,6 +46,9 @@ export interface SiteEvent {
 
   description?: string;
 
+  /** Full text copied from the event page, kept on the site itself. */
+  fullDescription?: string;
+
   url: string;
 
   buttonLabel?: string;

@@ -509,6 +509,9 @@ const visibleEvents =
           description:
             event.description,
 
+          fullDescription:
+            event.fullDescription,
+
           url:
             event.url,
 
@@ -1587,6 +1590,18 @@ const visibleEvents =
 
 
               ${
+                event.fullDescription
+                  ? `
+                    <details class="mt-2">
+                      <summary class="cursor-pointer text-[9px] uppercase tracking-[0.14em] font-semibold text-brand-gold">Read full description</summary>
+                      <p class="mt-2 text-xs text-brand-slate font-light leading-relaxed whitespace-pre-line break-words">${escapeHtml(event.fullDescription)}</p>
+                    </details>
+                  `
+                  : ""
+              }
+
+
+              ${
                 sponsors ||
                 speakers
                   ? `
@@ -1620,6 +1635,7 @@ const visibleEvents =
                 "
               >
 
+                ${event.url ? `
                 <a
                   href="${escapeHtml(
                     event.url
@@ -1645,6 +1661,7 @@ const visibleEvents =
                   )}
                   ↗
                 </a>
+                ` : ""}
 
                 ${
                   event.recapUrl
