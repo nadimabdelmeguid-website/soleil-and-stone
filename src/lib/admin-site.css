@@ -122,3 +122,10 @@ body .modal .ss-essentials { background: #fff; border: 1px solid #ddd8cb; border
 body .modal .ss-option { border-radius: 10px; }
 body .modal-footer .field-help { display: none; }
 @media (max-width: 700px) { body .modal-footer button { white-space: nowrap; padding: 0 10px; } }
+
+/* On refresh, show only the logo until the new layout is in place (never the old one).
+   The 10s animation is a safety net: if loading fails, the page still appears. */
+.admin-app:not(.ss-plus) .admin-shell { visibility: hidden; animation: ss-reveal 0s 10s forwards; }
+.admin-app:not(.ss-plus)::before { content: ""; position: fixed; inset: 0; background: url(/brand/v2/logo-stacked.png) center / 180px auto no-repeat; pointer-events: none; animation: ss-gone 0s 10s forwards; }
+@keyframes ss-reveal { to { visibility: visible; } }
+@keyframes ss-gone { to { visibility: hidden; } }
