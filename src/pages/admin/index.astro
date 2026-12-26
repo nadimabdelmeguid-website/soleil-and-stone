@@ -4044,6 +4044,12 @@ const supabasePublishableKey =
                     id="media-grid"
                     class="media-grid"
                   ></div>
+                  <details id="swap-image" style="margin-top: 22px;">
+                    <summary style="cursor: pointer;">Swap in a smaller copy of an image</summary>
+                    <p>Pick a file with the same name as an image on the site. The original is kept privately first.</p>
+                    <input id="swap-image-input" type="file" accept="image/jpeg,image/png,image/webp" />
+                    <p id="swap-image-status" role="status"></p>
+                  </details>
                 </div>
               </div>
             </section>
@@ -6361,6 +6367,7 @@ const supabasePublishableKey =
       import "../../lib/admin-plus.css";
       import "../../lib/admin-site.css";
       import { initMarketing } from "../../lib/marketing.js";
+      import { fitImage, keepOriginal, swapImage } from "../../lib/image-fit.js";
       import "../../lib/marketing.css";
 
       const authRoot = document.getElementById("login-form");
@@ -7474,6 +7481,14 @@ const supabasePublishableKey =
             $("#sidebar-venture-name").textContent = "SOLEIL & STONE";
             $("#sidebar-venture-subtitle").textContent = "Website Administration";
             openSection("dashboard");
+            $("#swap-image-input")?.addEventListener("change", async (event) => {
+              const input = event.target, status = $("#swap-image-status"), file = input.files?.[0];
+              if (!file) return;
+              status.textContent = `Replacing ${file.name}…`;
+              try { status.textContent = `Done. ${await swapImage(supabase, file)}`; }
+              catch (error) { status.textContent = `Not replaced (${file.name}). ${error.message}`; }
+              input.value = "";
+            });
             initMarketing({ supabase, state, openFieldNoteModal, openRecapModal, showToast });
             initAdminPlus({
               supabase, state, openEventModal, openFieldNoteModal, openRecapModal, openSection,
@@ -11412,15 +11427,18 @@ const supabasePublishableKey =
           throw new Error("Please select an image file.");
         }
 
+        const original = file;
+        file = await fitImage(original);
         const cleanName = safeFileName(file.name);
         const storagePath =
           `uploads/${new Date().getFullYear()}/${crypto.randomUUID()}-${cleanName}`;
 
         const { error: uploadError } = await supabase.storage
           .from("cms-media")
-          .upload(storagePath, file, { cacheControl: "3600", upsert: false });
+          .upload(storagePath, file, { cacheControl: "31536000", upsert: false });
 
         if (uploadError) throw uploadError;
+        if (file !== original) await keepOriginal(supabase, storagePath, original);
 
         const { data: publicUrlData } = supabase.storage
           .from("cms-media")
