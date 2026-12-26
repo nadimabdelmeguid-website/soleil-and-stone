@@ -52,10 +52,5 @@
       "schedule": "*/15 * * * *",
       "function": "api/publish-check"
     }
-  },
-  "git": {
-    "deploymentEnabled": {
-      "design/field-notes-d": false
-    }
   }
 }
