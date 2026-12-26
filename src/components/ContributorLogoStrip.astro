@@ -9,11 +9,14 @@ const {
 } = Astro.props;
 
 
+/* Too few logos to fill a scrolling row would drift into the middle of it, so
+   they sit still, centered. */
+const isStill = logos.length <= 4;
+
 const logoGroups =
-  [
-    logos,
-    logos
-  ];
+  isStill
+    ? [logos]
+    : [logos, logos];
 ---
 
 <section
@@ -51,6 +54,7 @@ const logoGroups =
           <div
             class:list={[
               "contributor-logo-marquee",
+              isStill && "contributor-still",
               "relative",
               "overflow-hidden",
               "border-y",
@@ -371,6 +375,12 @@ const logoGroups =
       width: 32px;
     }
   }
+
+  .contributor-still .contributor-logo-track { animation: none; width: 100%; }
+  .contributor-still .contributor-logo-group { flex-wrap: wrap; justify-content: center; width: 100%; padding-right: 0; row-gap: 12px; }
+  .contributor-still .contributor-logo-track { justify-content: center; }
+  .contributor-still .contributor-logo-link { width: auto; flex: 0 0 auto; min-width: 0; padding-left: 0; padding-right: 0; }
+  .contributor-still .contributor-logo-fade { display: none; }
 
   @media (prefers-reduced-motion: reduce) {
     .contributor-logo-track {
