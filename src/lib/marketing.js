@@ -11,7 +11,7 @@ const el = (tag, attrs = {}, ...children) => {
   return node;
 };
 
-let ctx, rows = null, view = "calendar", month = null, open = null;
+let ctx, rows = null, view = "calendar", month = null, open = null, focus = null, from = "posts", listTab = "todo";
 const root = () => $("#section-marketing");
 const day = (iso, opts = { weekday: "short", month: "short", day: "numeric" }) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", opts);
 const today = () => new Date().toLocaleDateString("en-CA");
@@ -20,7 +20,10 @@ const kindName = (d) => isRecap(d) ? "Recap" : "Field Note";
 const posts = () => rows.filter((r) => r.data.kind === "post").sort((a, b) => a.data.date.localeCompare(b.data.date));
 // [link] is added after publishing, so it is not something he has to write.
 const blanks = (text) => (text.match(/\[(?!link\])[^\]\n]+\](?!\()/g) || []).length;
-const state = (post) => post.posted ? ["posted", "Posted"] : blanks(post.text) ? ["needs", `Needs your words · ${blanks(post.text)}`] : ["ready", "Ready for your OK"];
+const state = (post) => post.posted ? ["posted", "✓ Posted"] : blanks(post.text) ? ["needs", `Needs your words · ${blanks(post.text)}`] : ["ready", "Ready for your OK"];
+const allPosted = (d) => d.posts.every((p) => p.posted);
+// A Field Note or recap counts as posted once it is published on the site.
+const published = (d) => (isRecap(d) ? ctx.state.recaps : ctx.state.fieldNotes).some((n) => n.title.trim().toLowerCase() === d.title.toLowerCase() && n.status === "published" && !(n.published_at && new Date(n.published_at) > new Date()));
 const chip = ([kind, text]) => el("span", { class: `mk-chip mk-${kind}` }, text);
 
 async function load() {
@@ -37,14 +40,18 @@ async function save(row, button) {
   return !error;
 }
 
-function show(next, id = null) {
-  view = next; open = id; render();
+// target: "note" or the index of a LinkedIn post, so a calendar tap lands on that exact piece.
+function show(next, id = null, target = null, source = "posts") {
+  view = next; open = id; focus = target; from = source; render();
+  if (!id) return;
+  const card = target == null ? null : root().querySelector(`[data-piece="${target}"]`);
+  (card || root()).scrollIntoView({ block: "start" });
 }
 
 function calendar() {
   const events = posts().flatMap((r) => [
-    { date: r.data.date, id: r.id, kind: "note", name: kindName(r.data), label: r.data.story ? null : r.data.title },
-    ...r.data.posts.map((p, i) => ({ date: p.date, id: r.id, kind: "post", label: i || r.data.story ? p.label.replace(/^Second post(, [^:]+)?: /, "").replace(/^Post$/, r.data.title) : r.data.title })),
+    { date: r.data.date, id: r.id, kind: "note", target: "note", done: published(r.data), name: kindName(r.data), label: r.data.story ? null : r.data.title },
+    ...r.data.posts.map((p, i) => ({ date: p.date, id: r.id, kind: "post", target: i, done: !!p.posted, label: i || r.data.story ? p.label.replace(/^Second post(, [^:]+)?: /, "").replace(/^Post$/, r.data.title) : r.data.title })),
   ]).filter((e) => e.label);
   if (!month) month = (today() > events[0].date ? today() : events[0].date).slice(0, 7);
   const [y, m] = month.split("-").map(Number);
@@ -52,16 +59,19 @@ function calendar() {
   const grid = el("div", { class: "mk-grid" }, ...["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => el("div", { class: "mk-dow" }, d)));
   const lead = (new Date(y, m - 1, 1).getDay() + 6) % 7;
   for (let i = 0; i < lead; i++) grid.append(el("div", { class: "mk-day mk-empty" }));
-  const item = (e) => el("button", { type: "button", class: `mk-event mk-event-${e.kind}`, title: e.label, onclick: () => show("posts", e.id) },
-    el("b", {}, e.kind === "note" ? e.name : "LinkedIn"), el("span", {}, ` ${e.label}`),
-    el("i", { class: "mk-short" }, e.kind === "post" ? "Post" : e.name === "Recap" ? "Recap" : "Note"));
+  const openItem = (e) => show("posts", e.id, e.target, "calendar");
+  const item = (e) => el("button", { type: "button", class: `mk-event mk-event-${e.kind}${e.done ? " mk-done" : ""}`, title: e.done ? `Posted: ${e.label}` : e.label, onclick: () => openItem(e) },
+    el("b", {}, `${e.done ? "✓ Posted · " : ""}${e.kind === "note" ? e.name : "LinkedIn"}`), el("span", {}, ` ${e.label}`),
+    el("i", { class: "mk-short" }, `${e.done ? "✓ " : ""}${e.kind === "post" ? "Post" : e.name === "Recap" ? "Recap" : "Note"}`));
   const agenda = el("div", { class: "mk-agenda" });
   for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) {
     const iso = `${month}-${String(d).padStart(2, "0")}`;
     const list = events.filter((e) => e.date === iso);
     // On a phone each cell shows short tappable labels, and the list below gives the titles.
     grid.append(el("div", { class: `mk-day${iso === today() ? " mk-today" : ""}`, onclick: (event) => {
-      if (list.length && !event.target.closest("button") && window.innerWidth <= 700) document.getElementById(`mk-${iso}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (!list.length || event.target.closest("button") || window.innerWidth > 700) return;
+      if (list.length === 1) openItem(list[0]);
+      else document.getElementById(`mk-${iso}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
     } }, el("span", { class: "mk-num" }, String(d)), ...list.map(item)));
     if (list.length) agenda.append(el("div", { class: "mk-agenda-day", id: `mk-${iso}` }, el("strong", {}, day(iso)), ...list.map(item)));
   }
@@ -116,7 +126,7 @@ function detail(row) {
       if (!(await save(row, done))) post.posted = !post.posted;
       update(); done.textContent = post.posted ? "Not posted yet" : "Mark as posted";
     } }, post.posted ? "Not posted yet" : "Mark as posted");
-    return el("section", { class: "mk-card" },
+    return el("section", { class: `mk-card${focus === d.posts.indexOf(post) ? " mk-focus" : ""}`, "data-piece": d.posts.indexOf(post) },
       el("div", { class: "mk-head" }, el("h3", {}, `${post.label.startsWith("Second") ? "Second LinkedIn post" : "LinkedIn post"} · ${day(post.date)}`), status),
       box,
       el("div", { class: "mk-actions" }, keep,
@@ -124,11 +134,11 @@ function detail(row) {
         done));
   });
   return el("div", { class: "mk-detail" },
-    el("button", { type: "button", class: "quiet-button", onclick: () => show("posts") }, "← All posts"),
+    el("button", { type: "button", class: "quiet-button", onclick: () => show(from) }, from === "calendar" ? "← Calendar" : "← All posts"),
     el("h2", { class: "mk-title" }, d.title),
     el("p", { class: "mk-sub" }, `${day(d.date)} · your voice note by ${d.by}`),
-    d.story ? null : el("section", { class: "mk-card" },
-      el("div", { class: "mk-head" }, el("h3", {}, kindName(d)), chip(d.note ? ["ready", "Draft written · needs your OK"] : ["needs", "Needs your voice note"])),
+    d.story ? null : el("section", { class: `mk-card${focus === "note" ? " mk-focus" : ""}`, "data-piece": "note" },
+      el("div", { class: "mk-head" }, el("h3", {}, kindName(d)), chip(published(d) ? ["posted", "✓ Posted"] : d.note ? ["ready", "Draft written · needs your OK"] : ["needs", "Needs your voice note"])),
       el("p", {}, d.angle),
       el("p", { class: "mk-sub" }, "Tell me in 2 minutes:"),
       el("ul", {}, ...d.record.map((r) => el("li", {}, r))),
@@ -140,16 +150,23 @@ function detail(row) {
 
 function list() {
   if (open) return detail(rows.find((r) => r.id === open));
-  return el("div", { class: "mk-list" }, ...posts().map((r) => {
+  const todo = posts().filter((r) => !allPosted(r.data));
+  const done = posts().filter((r) => allPosted(r.data));
+  const tab = (key, label) => el("button", { type: "button", class: `filter-button${listTab === key ? " active" : ""}`, onclick: () => { listTab = key; render(); } }, label);
+  const shown = listTab === "posted" ? done : todo;
+  const items = shown.map((r) => {
     const d = r.data;
     const left = d.posts.filter((p) => !p.posted);
-    const status = !left.length ? ["posted", "Posted"] : d.note ? ["ready", "Draft ready for your OK"] : ["needs", "Needs your words"];
+    const status = !left.length ? ["posted", "✓ Posted"] : left.length < d.posts.length ? ["ready", `${d.posts.length - left.length} of ${d.posts.length} posted`] : d.note ? ["ready", "Draft ready for your OK"] : ["needs", "Needs your words"];
     return el("button", { type: "button", class: "mk-row", onclick: () => show("posts", r.id) },
       el("span", { class: "mk-date" }, el("strong", {}, day(d.date, { day: "numeric" })), day(d.date, { month: "short" })),
       el("span", { class: "mk-row-text" }, el("strong", {}, d.title),
         el("span", {}, d.story ? "LinkedIn only" : `${kindName(d)} + ${d.posts.length} LinkedIn post${d.posts.length > 1 ? "s" : ""}`)),
       chip(status));
-  }));
+  });
+  return el("div", {},
+    el("div", { class: "filters mk-months" }, tab("todo", `To do (${todo.length})`), tab("posted", `Posted (${done.length})`)),
+    shown.length ? el("div", { class: "mk-list" }, ...items) : el("div", { class: "empty-state" }, el("strong", {}, listTab === "posted" ? "Nothing posted yet" : "All posted"), listTab === "posted" ? "Posts move here once you mark them as posted." : ""));
 }
 
 function strategy() {
