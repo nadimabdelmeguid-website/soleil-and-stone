@@ -3197,6 +3197,10 @@ const supabasePublishableKey =
             </button>
             <div class="sidebar-group-label">Website & Content</div>
 
+            <button class="nav-button" type="button" data-section="marketing">
+              <span>Marketing</span>
+            </button>
+
             <button
               class="nav-button"
               type="button"
@@ -4383,6 +4387,8 @@ const supabasePublishableKey =
             <section id="section-venture-notes" class="admin-section hidden" data-admin-section="venture-notes">
               <div id="venture-context-notes-panel"></div>
             </section>
+
+            <section id="section-marketing" class="admin-section hidden" data-admin-section="marketing"></section>
 
             <section id="section-evidence" class="admin-section hidden" data-admin-section="evidence">
               <div class="toolbar">
@@ -6354,6 +6360,8 @@ const supabasePublishableKey =
       import { initAdminPlus, cmsFetch, draftSaved, adminRedirect } from "../../lib/admin-plus.js";
       import "../../lib/admin-plus.css";
       import "../../lib/admin-site.css";
+      import { initMarketing } from "../../lib/marketing.js";
+      import "../../lib/marketing.css";
 
       const authRoot = document.getElementById("login-form");
       const supabaseUrl = authRoot?.dataset.supabaseUrl || "";
@@ -7466,6 +7474,7 @@ const supabasePublishableKey =
             $("#sidebar-venture-name").textContent = "SOLEIL & STONE";
             $("#sidebar-venture-subtitle").textContent = "Website Administration";
             openSection("dashboard");
+            initMarketing({ supabase, state, openFieldNoteModal, openRecapModal, showToast });
             initAdminPlus({
               supabase, state, openEventModal, openFieldNoteModal, openRecapModal, openSection,
               getContentMissingFields, importEventFromUrl, addEventSpeakerEntry, addEventSponsorEntry,
@@ -14874,6 +14883,11 @@ const supabasePublishableKey =
           subtitle:
             "Manage Soleil & Stone content from one place."
         },
+        marketing: {
+          eyebrow: "Plan",
+          title: "Marketing",
+          subtitle: ""
+        },
         features: {
           eyebrow:
             "Publishing",
@@ -15224,6 +15238,7 @@ const supabasePublishableKey =
 
 
         const soleilCmsSections = [
+          "marketing",
           "dashboard",
           "features",
           "events",
