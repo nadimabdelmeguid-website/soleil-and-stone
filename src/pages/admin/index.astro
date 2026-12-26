@@ -3124,17 +3124,9 @@ const supabasePublishableKey =
           />
         </a>
 
-        <p class="eyebrow">
-          Private Administration
-        </p>
-
         <h1 class="auth-title">
-          Content Manager
+          Welcome <em>back.</em>
         </h1>
-
-        <p class="auth-copy">
-          Manage events, Field Notes, recaps, photos, logos and community content without editing the website code.
-        </p>
 
         <div id="login-form" data-supabase-url={supabaseUrl} data-supabase-key={supabasePublishableKey}>
           <button
@@ -6361,6 +6353,7 @@ const supabasePublishableKey =
       import { ventureWorkspaceConfig, ventureTemplateConfig } from "../../lib/venture-admin-config.js";
       import { initAdminPlus, cmsFetch, draftSaved, adminRedirect } from "../../lib/admin-plus.js";
       import "../../lib/admin-plus.css";
+      import "../../lib/admin-site.css";
 
       const authRoot = document.getElementById("login-form");
       const supabaseUrl = authRoot?.dataset.supabaseUrl || "";
@@ -14385,7 +14378,7 @@ const supabasePublishableKey =
       function portfolioMode(enabled) {
         $(".admin-shell").classList.toggle("portfolio-mode", enabled);
         $("#portfolio-top-actions").classList.toggle("hidden", !enabled);
-        $("#sync-note").classList.add("hidden");
+        $("#sync-note")?.classList.add("hidden");
         if (enabled) {
           $("#sidebar").classList.remove("open");
         }
@@ -15246,7 +15239,7 @@ const supabasePublishableKey =
         const showSyncNote =
           soleilCmsSections.includes(section);
 
-        $("#sync-note").classList.toggle("hidden", !showSyncNote);
+        $("#sync-note")?.classList.toggle("hidden", !showSyncNote);
 
 
         renderAdminSectionContent(section);
