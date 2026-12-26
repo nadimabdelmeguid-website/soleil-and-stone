@@ -759,7 +759,7 @@ function findCommunityCardImage(
                             cardImage && (
 
                               <a
-                                href={event.url}
+                                href={event.url || undefined}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 class="
@@ -816,7 +816,7 @@ function findCommunityCardImage(
                             >
 
                               <a
-                                href={event.url}
+                                href={event.url || undefined}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 class="
@@ -863,8 +863,9 @@ function findCommunityCardImage(
                               </a>
 
 
+                              {event.url && (
                               <a
-                                href={event.url}
+                                href={event.url || undefined}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={`View ${event.title}`}
@@ -879,6 +880,7 @@ function findCommunityCardImage(
                               >
                                 ↗
                               </a>
+                              )}
 
                             </div>
 
@@ -1016,7 +1018,7 @@ function findCommunityCardImage(
                               cardImage && (
 
                                 <a
-                                  href={event.url}
+                                  href={event.url || undefined}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   class="
@@ -1282,8 +1284,9 @@ function findCommunityCardImage(
                                   "
                                 >
 
+                                  {event.url && (
                                   <a
-                                    href={event.url}
+                                    href={event.url || undefined}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     class="
@@ -1306,6 +1309,7 @@ function findCommunityCardImage(
                                     </span>
 
                                   </a>
+                                  )}
 
 
                                   {
