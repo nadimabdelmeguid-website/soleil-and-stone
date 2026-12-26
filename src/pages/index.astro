@@ -8,11 +8,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ArticleCard from "../components/ArticleCard.astro";
 import HomeEvents from "../components/HomeEvents.astro";
 
-import {
-  site
-} from "../data/site";
-
-
 /* =========================================================
    FIELD NOTES
    ========================================================= */
@@ -85,53 +80,44 @@ const featuredNotes =
       "
     >
 
-      <img
-        src="https://szdhkttphzvtmljuhcqs.supabase.co/storage/v1/object/public/cms-media/legacy/github/03196124ac457697f71001b4085dc34b830fba6d.jpg"
-        alt="Two guests in conversation at a Soleil &amp; Stone community event"
-        fetchpriority="high"
-        class="block w-full h-[300px] sm:h-[500px] object-cover rounded-[18px] mb-12"
-        style="object-position: 50% 30%"
-      />
-
-      <!-- =================================================
-           HERO INTRO
-           ================================================= -->
-
       <div
         class="
-          max-w-4xl
-          mx-auto
-          text-center
+          relative
+          rounded-[18px]
+          overflow-hidden
+          mb-7
         "
       >
 
-        <span
-          class="
-            inline-block
-            text-[10px]
-            uppercase
-            tracking-[0.22em]
-            text-brand-gold
-            font-semibold
-            mb-6
-          "
-        >
-          {site.author.tagline}
-        </span>
+        <img
+          src="https://szdhkttphzvtmljuhcqs.supabase.co/storage/v1/object/public/cms-media/legacy/github/03196124ac457697f71001b4085dc34b830fba6d.jpg"
+          alt="Two guests in conversation at a Soleil &amp; Stone community event"
+          fetchpriority="high"
+          class="block w-full h-[290px] sm:h-[500px] lg:h-[620px] object-cover object-[30%_30%] sm:object-[50%_30%]"
+        />
 
+        <div
+          aria-hidden="true"
+          class="absolute inset-0 pointer-events-none"
+          style="background: linear-gradient(0deg, rgba(12,11,9,.85), rgba(12,11,9,0) 62%)"
+        ></div>
 
         <h1
           class="
+            absolute
+            left-5
+            bottom-4
+            sm:left-11
+            sm:bottom-9
             font-serif
-            text-4xl
+            text-[30px]
             sm:text-5xl
-            lg:text-6xl
-            text-brand-charcoal
-            leading-[1.12]
+            lg:text-[66px]
+            leading-[1.08]
             font-normal
             tracking-wide
-            mb-7
           "
+          style="color: #F6F1E6"
         >
           Global Perspective.
           <br />
@@ -142,24 +128,25 @@ const featuredNotes =
           Local Impact.
         </h1>
 
-
-        <p
-          class="
-            text-base
-            sm:text-lg
-            text-brand-slate
-            leading-relaxed
-            font-light
-            max-w-3xl
-            mx-auto
-          "
-        >
-          I have spent most of my career around hardware and new technologies, 
-          helping bring products to market. Today, I’m also building projects 
-          of my own and getting more involved in San Diego’s startup community.
-        </p>
-
       </div>
+
+
+      <p
+        class="
+          max-w-[700px]
+          mx-auto
+          text-center
+          text-base
+          sm:text-lg
+          text-brand-slate
+          leading-relaxed
+          font-light
+        "
+      >
+        I have spent most of my career around hardware and new technologies, 
+        helping bring products to market. Today, I’m also building projects 
+        of my own and getting more involved in San Diego’s startup community.
+      </p>
 
 
 
