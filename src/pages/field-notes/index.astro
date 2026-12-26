@@ -6,8 +6,8 @@ import {
 import BaseLayout
   from "../../layouts/BaseLayout.astro";
 
-import ArticleCard
-  from "../../components/ArticleCard.astro";
+import { noteArt, pullQuote }
+  from "../../lib/note-art.js";
 
 
 /* =========================================================
@@ -75,548 +75,184 @@ const filters = [
 
   ...categoryFilters
 ]
+
+const [lead, ...rest] = posts;
+const rail = rest.slice(0, 6);
+const quoted = posts.find((post) => post.id === pullQuote.id);
+const minutes = (post) => post.data.readingMinutes ?? 1;
+
 ---
 
 <BaseLayout
   title="SOLEIL & STONE | Field Notes"
   description="Observations from the field on hardware, commercialization, innovation ecosystems, trade shows and community building."
 >
+  <div class="fn">
+    <h1 class="sr-only">Field Notes</h1>
 
-  <!-- =====================================================
-       HERO
-       ===================================================== -->
-
-  <section
-    class="
-      bg-white
-      border-b
-      border-brand-border
-    "
-  >
-
-    <div
-      class="
-        max-w-6xl
-        w-full
-        mx-auto
-        px-6
-        pt-16
-        pb-14
-      "
-    >
-
-      <span
-        class="
-          inline-block
-          px-3
-          py-1
-          bg-brand-gold/10
-          border
-          border-brand-gold/30
-          text-brand-gold
-          text-[10px]
-          uppercase
-          tracking-[0.2em]
-          font-semibold
-          mb-6
-        "
-      >
-        Notes From The Field
-      </span>
-
-
-      <h1
-        class="
-          font-serif
-          text-4xl
-          sm:text-5xl
-          lg:text-6xl
-          font-normal
-          tracking-wide
-          text-brand-charcoal
-          leading-[1.12]
-          mb-6
-        "
-      >
-        Field Notes
-      </h1>
-
-
-      <p
-        class="
-          text-base
-          sm:text-lg
-          text-brand-slate
-          leading-relaxed
-          font-light
-          max-w-3xl
-        "
-      >
-        Observations from the field on hardware,
-        commercialization, innovation ecosystems,
-        trade shows and community building.
-      </p>
-
-    </div>
-
-  </section>
-
-
-
-  <!-- =====================================================
-       FILTER AREA
-       ===================================================== -->
-
-  <section
-    class="
-      bg-brand-cream
-      border-b
-      border-brand-border
-    "
-  >
-
-    <div
-      class="
-        max-w-6xl
-        w-full
-        mx-auto
-        px-6
-        py-8
-      "
-    >
-
-      <span
-        class="
-          text-[9px]
-          uppercase
-          tracking-[0.2em]
-          text-brand-gold
-          font-semibold
-        "
-      >
-        Articles & Field Notes
-      </span>
-
-
-      <p
-        class="
-          text-sm
-          text-brand-slate
-          leading-relaxed
-          font-light
-          max-w-3xl
-          mt-2
-        "
-      >
-        Notes on communities, industry events,
-        hardware ecosystems and technical commercialization.
-      </p>
-
-
-
-      <div
-        id="filters"
-        class="
-          flex
-          flex-wrap
-          items-center
-          gap-2
-          mt-5
-        "
-        aria-label="Filter field notes"
-      >
-
-        {
-          filters.map(
-            (
-              filter,
-              index
-            ) => (
-
-              <button
-                type="button"
-                data-filter={
-                  filter.value
-                }
-                class:list={[
-                  "field-note-filter",
-                  "px-4",
-                  "py-2.5",
-                  "border",
-                  "text-[9px]",
-                  "uppercase",
-                  "tracking-[0.15em]",
-                  "font-semibold",
-                  "transition-colors",
-
-                  index === 0
-                    ? "active border-brand-charcoal bg-brand-charcoal text-white"
-                    : "border-brand-border bg-white text-brand-slate hover:border-brand-gold hover:text-brand-gold"
-                ]}
-              >
-                {filter.label}
-              </button>
-
-            )
-          )
-        }
-
-      </div>
-
-    </div>
-
-  </section>
-
-
-
-  <!-- =====================================================
-       PUBLISHED NOTES
-       ===================================================== -->
-
-  <section
-    class="
-      bg-white
-    "
-  >
-
-    <div
-      class="
-        max-w-6xl
-        w-full
-        mx-auto
-        px-6
-        py-14
-      "
-    >
-
-      <!-- SECTION HEADER -->
-
-      <div
-        class="
-          flex
-          items-end
-          justify-between
-          gap-6
-          mb-8
-        "
-      >
-
-        <div>
-
-          <span
-            class="
-              text-[9px]
-              uppercase
-              tracking-[0.2em]
-              text-brand-gold
-              font-semibold
-            "
-          >
-            Published Notes
-          </span>
-
-
-          <h2
-            class="
-              font-serif
-              text-3xl
-              text-brand-charcoal
-              mt-2
-            "
-          >
-            Explore The Notes
-          </h2>
-
+    {lead && (
+      <section class="fn-hero">
+        <div class="fn-tx">
+          <span class="fn-pill">Field Notes · Latest</span>
+          <h2 class="font-serif"><a href={`/field-notes/${lead.id}/`}>{lead.data.title}</a></h2>
+          <p class="fn-hook">“{noteArt(lead).hook}”</p>
+          <a class="fn-foot" href={`/field-notes/${lead.id}/`} aria-label={`Read ${lead.data.title}`}>
+            <span class="fn-go">→</span>{minutes(lead)} min read
+          </a>
         </div>
+        <a class="fn-photo" href={`/field-notes/${lead.id}/`} tabindex="-1" aria-hidden="true">
+          {noteArt(lead).photo && <img src={noteArt(lead).photo} style={`object-position:${noteArt(lead).position}`} alt="" />}
+        </a>
+      </section>
+    )}
 
-
-        <span
-          id="article-count"
-          class="
-            text-[9px]
-            uppercase
-            tracking-[0.14em]
-            text-brand-slate
-          "
-        >
-          {posts.length}
-          {posts.length === 1 ? " Note" : " Notes"}
-        </span>
-
-      </div>
-
-
-
-      <!-- =================================================
-           ARTICLE GRID
-           ================================================= -->
-
-      <div
-        id="field-notes-grid"
-        class="
-          grid
-          md:grid-cols-2
-          gap-5
-        "
-      >
-
-        {
-          posts.map(
-            (post) => (
-
-              <div
-                class="field-note-item"
-                data-category={
-                  post.data.categorySlug
-                }
-              >
-
-                <ArticleCard
-                  post={post}
-                />
-
+    {rail.length > 0 && (
+      <section class="fn-reveal">
+        <div class="fn-lab">
+          <h2 class="font-serif">Keep reading</h2>
+          <div class="fn-arrows">
+            <button type="button" data-rail="-1" aria-label="Previous notes">←</button>
+            <button type="button" data-rail="1" aria-label="More notes">→</button>
+          </div>
+        </div>
+        <div class="fn-rail" id="fn-rail">
+          {rail.map((post, i) => (
+            <a class="fn-card" href={`/field-notes/${post.id}/`}>
+              <div class="fn-photo">
+                {noteArt(post).photo && <img src={noteArt(post).photo} style={`object-position:${noteArt(post).position}`} alt="" loading="lazy" />}
+                <span class="fn-pill fn-num">{String(i + 2).padStart(2, "0")}</span>
               </div>
+              <h3 class="font-serif">{post.data.title}</h3>
+              <p>{post.data.category} · {minutes(post)} min</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
 
-            )
-          )
-        }
+    {quoted && (
+      <section class="fn-quote fn-reveal">
+        <p>“{pullQuote.text} <em>{pullQuote.accent}</em> {pullQuote.tail}”</p>
+        <a class="fn-pill" href={`/field-notes/${quoted.id}/`}>Read the note →</a>
+      </section>
+    )}
 
+    <section class="fn-all fn-reveal" id="all-notes">
+      <div class="fn-lab">
+        <h2 class="font-serif">All notes</h2>
+        <span id="article-count">{posts.length} {posts.length === 1 ? "Note" : "Notes"}</span>
       </div>
-
-
-
-      <!-- =================================================
-           EMPTY FILTER STATE
-           ================================================= -->
-
-      <div
-        id="field-notes-empty"
-        class="
-          hidden
-          py-12
-          text-center
-          border
-          border-brand-border
-          bg-brand-cream
-        "
-      >
-
-        <p
-          class="
-            font-serif
-            text-xl
-            text-brand-charcoal
-            mb-2
-          "
-        >
-          No field notes in this category yet.
-        </p>
-
-
-        <p
-          class="
-            text-sm
-            text-brand-slate
-            font-light
-          "
-        >
-          More notes are coming soon.
-        </p>
-
+      <div class="fn-filters" id="filters" aria-label="Filter field notes">
+        {filters.map((filter, i) => (
+          <button type="button" data-filter={filter.value} class:list={["fn-pill", "field-note-filter", { active: i === 0 }]}>{filter.label}</button>
+        ))}
       </div>
+      <div>
+        {posts.map((post) => (
+          <a class="fn-row field-note-item" data-category={post.data.categorySlug} href={`/field-notes/${post.id}/`}>
+            <div class="fn-thumb">
+              {noteArt(post).photo && <img src={noteArt(post).photo} alt="" loading="lazy" />}
+            </div>
+            <h3 class="font-serif">{post.data.title}</h3>
+            <span>{post.data.category} →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
 
-    </div>
+  <script is:inline>
+    (() => {
+      const rail = document.getElementById("fn-rail");
+      document.querySelectorAll("[data-rail]").forEach((button) =>
+        button.addEventListener("click", () =>
+          rail.scrollBy({ left: Number(button.dataset.rail) * 380, behavior: "smooth" })));
 
-  </section>
+      const items = [...document.querySelectorAll(".field-note-item")];
+      const count = document.getElementById("article-count");
+      document.querySelectorAll(".field-note-filter").forEach((button) =>
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".field-note-filter").forEach((b) => b.classList.toggle("active", b === button));
+          let shown = 0;
+          items.forEach((item) => {
+            const match = button.dataset.filter === "all" || item.dataset.category === button.dataset.filter;
+            item.hidden = !match;
+            if (match) shown += 1;
+          });
+          count.textContent = `${shown} ${shown === 1 ? "Note" : "Notes"}`;
+        }));
 
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+      const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+        if (entry.isIntersecting) { entry.target.classList.remove("fn-wait"); seen.unobserve(entry.target); }
+      }), { rootMargin: "0px 0px -60px 0px" });
+      document.querySelectorAll(".fn-reveal").forEach((el) => {
+        if (el.getBoundingClientRect().top > window.innerHeight) { el.classList.add("fn-wait"); seen.observe(el); }
+      });
+    })();
+  </script>
 </BaseLayout>
 
-
-
-<!-- =====================================================
-     FILTER LOGIC
-     ===================================================== -->
-
-<script is:inline>
-
-  const filterButtons =
-    Array.from(
-      document.querySelectorAll(
-        ".field-note-filter"
-      )
-    );
-
-
-  const items =
-    Array.from(
-      document.querySelectorAll(
-        ".field-note-item"
-      )
-    );
-
-
-  const countElement =
-    document.getElementById(
-      "article-count"
-    );
-
-
-  const emptyState =
-    document.getElementById(
-      "field-notes-empty"
-    );
-
-
-  const updateCount =
-    (count) => {
-
-      if (
-        !countElement
-      ) {
-        return;
-      }
-
-
-      countElement.textContent =
-        `${count} ${
-          count === 1
-            ? "Note"
-            : "Notes"
-        }`;
-
-    };
-
-
-  const setActiveButton =
-    (
-      activeButton
-    ) => {
-
-      filterButtons.forEach(
-        (button) => {
-
-          button.classList.remove(
-            "active",
-            "border-brand-charcoal",
-            "bg-brand-charcoal",
-            "text-white"
-          );
-
-
-          button.classList.add(
-            "border-brand-border",
-            "bg-white",
-            "text-brand-slate"
-          );
-
-        }
-      );
-
-
-      activeButton.classList.remove(
-        "border-brand-border",
-        "bg-white",
-        "text-brand-slate"
-      );
-
-
-      activeButton.classList.add(
-        "active",
-        "border-brand-charcoal",
-        "bg-brand-charcoal",
-        "text-white"
-      );
-
-    };
-
-
-  const filterNotes =
-    (
-      category
-    ) => {
-
-      let visibleCount =
-        0;
-
-
-      items.forEach(
-        (item) => {
-
-          const itemCategory =
-            item.dataset.category;
-
-
-          const visible =
-            category === "all" ||
-            itemCategory === category;
-
-
-          item.classList.toggle(
-            "hidden",
-            !visible
-          );
-
-
-          if (
-            visible
-          ) {
-            visibleCount++;
-          }
-
-        }
-      );
-
-
-      updateCount(
-        visibleCount
-      );
-
-
-      if (
-        emptyState
-      ) {
-
-        emptyState.classList.toggle(
-          "hidden",
-          visibleCount !== 0
-        );
-
-      }
-
-    };
-
-
-  filterButtons.forEach(
-    (button) => {
-
-      button.addEventListener(
-        "click",
-        () => {
-
-          const category =
-            button.dataset.filter;
-
-
-          if (
-            !category
-          ) {
-            return;
-          }
-
-
-          setActiveButton(
-            button
-          );
-
-
-          filterNotes(
-            category
-          );
-
-        }
-      );
-
-    }
-  );
-
-</script>
+<style is:global>
+  .fn { background: var(--brand-cream); overflow-x: hidden; padding-bottom: 72px; }
+  .fn img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
+  .fn-photo { display: block; position: relative; overflow: hidden; border-radius: 18px; background: #ddd4c2; }
+  .fn a.fn-photo:hover img, .fn-card:hover img { transform: scale(1.04); }
+  .fn-pill { display: inline-block; align-self: flex-start; border: 1px solid currentColor; border-radius: 40px; padding: 6px 14px; font-size: 12px; font-weight: 500; }
+  .fn-hero { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 24px 24px 0 40px; }
+  .fn-hero .fn-photo { height: 560px; }
+  .fn-tx { display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+  .fn-tx h2.font-serif { font-size: clamp(2.5rem, 5.2vw, 4.3rem) !important; line-height: .98 !important; }
+  .fn-hook { font-size: 19px; line-height: 1.45; max-width: 420px; }
+  .fn-foot { display: flex; align-items: center; gap: 18px; font-size: 13px; }
+  .fn-go { display: inline-flex; width: 58px; height: 58px; border-radius: 50%; background: #16140f; color: #f3eee3; align-items: center; justify-content: center; font-size: 24px; transition: transform .25s ease; }
+  .fn-foot:hover .fn-go { transform: translateX(6px); }
+  .fn-lab { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: end; padding: 56px 40px 20px; }
+  .fn-lab h2.font-serif { font-size: 2.4rem !important; }
+  .fn-arrows button { width: 44px; height: 44px; border: 1px solid #16140f; border-radius: 50%; margin-left: 8px; }
+  .fn-rail { max-width: 1280px; margin: 0 auto; display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 40px 8px; scroll-padding: 0 40px; scrollbar-width: none; }
+  .fn-rail::-webkit-scrollbar { display: none; }
+  .fn-card { flex: 0 0 360px; scroll-snap-align: start; }
+  .fn-card .fn-photo { height: 440px; }
+  .fn-card h3.font-serif { font-size: 1.6rem !important; line-height: 1.12 !important; margin: 16px 0 6px; }
+  .fn-card p { font-size: 13px; color: var(--brand-slate); }
+  .fn-num { position: absolute; top: 14px; left: 14px; background: #f3eee3; }
+  .fn-quote { max-width: 1232px; margin: 72px auto 0; background: #16140f; color: #f3eee3; border-radius: 22px; padding: 88px 40px; text-align: center; }
+  .fn-quote p { font-family: "Fraunces", Georgia, serif; font-size: clamp(2rem, 4.2vw, 3.3rem); line-height: 1.12; max-width: 900px; margin: 0 auto 30px; }
+  .fn-quote em { color: #d8b66a; }
+  .fn-all { max-width: 1280px; margin: 0 auto; }
+  #article-count { font-size: 12px; color: var(--brand-slate); }
+  .fn-filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 40px 22px; }
+  .fn-filters .active { background: #16140f; color: #f3eee3; border-color: #16140f; }
+  .fn-row { display: grid; grid-template-columns: 112px 1fr auto; align-items: center; gap: 24px; margin: 0 40px; padding: 18px 0; border-top: 1px solid #d9d0bd; }
+  .fn-row[hidden] { display: none; }
+  .fn-thumb { width: 112px; height: 68px; border-radius: 40px; overflow: hidden; }
+  .fn-row h3.font-serif { font-size: 1.5rem !important; line-height: 1.05 !important; }
+  .fn-row span { font-size: 12px; color: var(--brand-slate); }
+  .fn-reveal { transition: opacity .7s ease, translate .7s ease; }
+  .fn-wait { opacity: 0; translate: 0 28px; }
+  /* Until a photo is chosen, the layout closes up around the text. */
+  .fn-hero:not(:has(img)) { grid-template-columns: 1fr; padding-top: 56px; }
+  .fn-hero:not(:has(img)) .fn-photo { display: none; }
+  .fn-card .fn-photo:not(:has(img)) { height: 96px; }
+  .fn-thumb:not(:has(img)) { visibility: hidden; }
+  @media (max-width: 760px) {
+    .fn-hero { display: flex; flex-direction: column; gap: 0; padding: 12px 12px 0; }
+    .fn-hero .fn-photo { order: -1; height: 420px; }
+    .fn-tx { gap: 16px; padding: 20px 6px 0; }
+    .fn-tx h2.font-serif { font-size: 2.4rem !important; }
+    .fn-hook { font-size: 16px; }
+    .fn-lab { padding: 48px 18px 18px; }
+    .fn-lab h2.font-serif { font-size: 2.4rem !important; }
+    .fn-arrows { display: none; }
+    .fn-rail { padding: 0 18px 8px; scroll-padding: 0 18px; }
+    .fn-card { flex-basis: 270px; }
+    .fn-card .fn-photo { height: 330px; }
+    .fn-quote { margin: 48px 12px 0; padding: 56px 24px; }
+    .fn-filters { padding: 0 18px 18px; }
+    .fn-row { grid-template-columns: 84px 1fr; gap: 14px; margin: 0 18px; }
+    .fn-thumb { width: 84px; height: 58px; }
+    .fn-row h3.font-serif { font-size: 1.25rem !important; }
+    .fn-row span { display: none; }
+  }
+</style>

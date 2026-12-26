@@ -10,6 +10,9 @@ import BaseLayout
 import FieldNoteLayout
   from "../../layouts/FieldNoteLayout.astro";
 
+import { noteArt }
+  from "../../lib/note-art.js";
+
 import {
   getFieldNoteImages
 } from "../../utils/fieldNoteImages";
@@ -120,6 +123,10 @@ const images = {
     legacyImages.gallery
 };
 
+if (!images.cover) {
+  images.cover = noteArt(post).photo || null;
+}
+
 const relatedEvents = (post.data.relatedEvents || [])
   .map((eventId) => events.find((event) => event.id === eventId))
   .filter(Boolean)
@@ -156,7 +163,7 @@ const articleURL =
 
 const socialImagePath =
   images.cover ??
-  "/brand/social-default.png";
+  "/brand/v2/social.png";
 
 
 const socialImage =
@@ -174,7 +181,7 @@ const socialImageAlt =
 
 const publisherLogo =
   new URL(
-    "/brand/logo-primary.png",
+    "/brand/v2/logo-stacked.png",
     siteOrigin
   ).href;
 

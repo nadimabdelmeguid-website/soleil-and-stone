@@ -1,0 +1,102 @@
+---
+// How an event appears on the public Fieldwork page. Events have no page of their own.
+// The markup mirrors the upcoming card and the archive row in pages/fieldwork.astro.
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+---
+<BaseLayout title="Preview | Soleil & Stone" description="Private preview">
+  <meta name="robots" content="noindex, nofollow" />
+  <section class="bg-brand-cream border-b border-brand-border">
+    <div class="max-w-6xl w-full mx-auto px-6 py-12">
+      <span class="text-[10px] uppercase tracking-[0.18em] text-brand-gold font-semibold">Fieldwork</span>
+      <h2 id="heading" class="font-serif text-2xl sm:text-3xl text-brand-charcoal mt-2 mb-6"></h2>
+
+      <div id="upcoming" hidden class="max-w-sm">
+        <div class="block bg-brand-cream border border-brand-border p-6">
+          <div class="flex items-center justify-between gap-4">
+            <span data-f="label" class="text-[9px] uppercase tracking-[0.14em] font-semibold"></span>
+            <span class="text-[9px] text-brand-slate">↗</span>
+          </div>
+          <h3 data-f="title" class="font-serif text-lg sm:text-xl text-brand-charcoal mt-4 leading-snug"></h3>
+          <p data-f="date" class="text-xs text-brand-slate mt-4"></p>
+          <p data-f="city" class="text-xs text-brand-slate mt-1"></p>
+        </div>
+      </div>
+
+      <div id="past" hidden class="fieldwork-event bg-white border border-brand-gold">
+        <div class="px-5 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+          <div class="sm:w-[145px] sm:shrink-0">
+            <span data-f="label" class="text-[9px] uppercase tracking-[0.15em] font-semibold"></span>
+            <p data-f="date" class="text-[11px] text-brand-slate mt-1.5"></p>
+          </div>
+          <div class="thumb sm:shrink-0"><img data-f="image" alt="" class="block w-full h-full object-cover" /></div>
+          <div class="flex-1 min-w-0 sm:pl-1">
+            <h3 data-f="title" class="font-serif text-lg sm:text-xl text-brand-charcoal leading-snug"></h3>
+            <p data-f="city" class="text-[10px] text-brand-slate mt-1"></p>
+          </div>
+        </div>
+        <div class="border-t border-brand-border px-5 py-6 sm:px-6 sm:py-7">
+          <p data-f="description" class="text-sm text-brand-slate leading-relaxed font-light max-w-2xl"></p>
+          <div class="mt-6 flex flex-col gap-2">
+            <p data-f="sponsors" class="text-xs text-brand-slate">Sponsored by: <span class="text-brand-charcoal font-semibold"></span></p>
+            <p data-f="partners" class="text-xs text-brand-slate">Event collaborators: <span class="text-brand-charcoal font-semibold"></span></p>
+          </div>
+          <div id="speakers" class="mt-7 pt-6 border-t border-brand-border">
+            <p class="text-[9px] uppercase tracking-[0.14em] text-brand-gold font-semibold mb-3">Speakers</p>
+            <div class="grid md:grid-cols-2 gap-x-8 gap-y-2"></div>
+          </div>
+          <span class="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.15em] font-semibold text-brand-charcoal mt-6">View Event ↗</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .thumb { width: 112px; height: 70px; overflow: hidden; background: var(--brand-cream); border: 1px solid var(--brand-border); }
+  @media (max-width: 639px) { .thumb { width: 100%; height: 150px; } }
+</style>
+
+<script>
+  import { read, longDate, freezeLinks } from "../../../lib/preview.js";
+
+  const d = read();
+  if (d) {
+    const last = d.endDate || d.startDate;
+    const past = last && last < new Date().toLocaleDateString("en-CA");
+    const card = document.getElementById(past ? "past" : "upcoming")!;
+    card.hidden = false;
+    document.getElementById("heading")!.textContent = past ? "Past events" : "Upcoming events";
+    const set = (name: string, value: string) => {
+      const n = card.querySelector<HTMLElement>(`[data-f="${name}"]`);
+      if (!n) return;
+      if (!value) { (name === "image" ? n.parentElement! : n).remove(); return; }
+      if (name === "image") (n as HTMLImageElement).src = value;
+      else if (name === "sponsors" || name === "partners") n.querySelector("span")!.textContent = value;
+      else n.textContent = value;
+    };
+    const short = (v: string) => longDate(v, "short");
+    let date = d.startDate ? short(d.startDate) : "Date to be set";
+    if (d.startDate && d.endDate && d.endDate !== d.startDate) {
+      const [a, b] = [new Date(`${d.startDate}T12:00:00`), new Date(`${d.endDate}T12:00:00`)];
+      date = a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()
+        ? `${a.toLocaleDateString("en-US", { month: "short", day: "numeric" })}–${b.getDate()}, ${b.getFullYear()}`
+        : `${short(d.startDate)} – ${short(d.endDate)}`;
+    }
+    const led = d.participation === "hosted" || d.participation === "co-organized";
+    set("label", { hosted: "Hosted", "co-organized": "Co-Organized", exhibitor: "Exhibitor" }[d.participation as string] ?? "Attended");
+    card.querySelector('[data-f="label"]')!.classList.add(led ? "text-brand-gold" : d.participation === "exhibitor" ? "text-brand-charcoal" : "text-brand-slate");
+    set("title", d.title || "Untitled");
+    set("date", date);
+    set("city", d.city);
+    set("image", d.image);
+    set("description", d.description);
+    set("sponsors", d.sponsors.join(", "));
+    set("partners", d.partners.join(", "));
+    if (past) {
+      const box = document.getElementById("speakers")!;
+      if (!d.speakers.length) box.remove();
+      else box.lastElementChild!.replaceChildren(...d.speakers.map((s: string) => Object.assign(document.createElement("p"), { className: "text-xs text-brand-slate leading-relaxed", textContent: s })));
+    }
+    freezeLinks();
+  }
+</script>
