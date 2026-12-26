@@ -1,0 +1,50 @@
+.mk-tabs { margin-bottom: 20px; }
+.mk-month { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.mk-month h2, .mk-title { font-family: "Fraunces", Georgia, serif; font-weight: 400; font-size: 28px; margin: 0; }
+.mk-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.mk-dow { font-size: 12px; color: #6b7079; padding: 0 6px; }
+.mk-day { min-height: 112px; background: #fff; border: 1px solid #ddd8cb; border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+.mk-day.mk-empty { background: none; border: 0; }
+.mk-today { border-color: #c5a059; border-width: 2px; }
+.mk-num { font-size: 12px; color: #6b7079; }
+.mk-short { display: none; }
+.mk-event { text-align: left; border: 0; border-radius: 8px; padding: 5px 7px; font: inherit; font-size: 12px; line-height: 1.3; cursor: pointer; }
+.mk-event b { display: block; font-size: 10px; opacity: .75; }
+.mk-event-note { background: #22252a; color: #fff; } .mk-event-post { background: #f3e9cf; color: #22252a; }
+.mk-list { display: grid; gap: 10px; }
+.mk-row { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 14px; align-items: center; text-align: left; padding: 14px 18px; background: #fff; border: 1px solid #ddd8cb; border-radius: 18px; font: inherit; color: #22252a; cursor: pointer; }
+.mk-date { display: flex; flex-direction: column; align-items: center; font-size: 12px; color: #6b7079; }
+.mk-date strong { font: 400 26px "Fraunces", Georgia, serif; color: #22252a; }
+.mk-row-text { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #6b7079; }
+.mk-row-text strong { font: 400 18px "Fraunces", Georgia, serif; color: #22252a; }
+.mk-chip { display: inline-block; white-space: nowrap; border-radius: 999px; padding: 4px 11px; font-size: 12px; }
+.mk-needs { background: #f3e9cf; color: #7c6128; } .mk-ready { background: #eef4ee; color: #356246; } .mk-posted { background: #ece8df; color: #4a505a; }
+.mk-detail, .mk-intro { max-width: 760px; }
+.mk-sub { color: #6b7079; font-size: 14px; }
+.mk-card { background: #fff; border: 1px solid #ddd8cb; border-radius: 18px; padding: 18px 22px; margin: 0 0 14px; }
+.mk-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.mk-card h3, .mk-card summary { font: 400 20px "Fraunces", Georgia, serif; margin: 0; }
+.mk-card summary { cursor: pointer; }
+.mk-card details summary { font: 500 14px "Source Sans 3", sans-serif; text-decoration: underline; }
+.mk-draft { white-space: pre-wrap; line-height: 1.6; margin-top: 10px; }
+.mk-text { font-size: 15px; }
+.mk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.mk-card dl { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 8px 16px; margin: 14px 0 0; font-size: 14px; }
+.mk-card dt { font-weight: 600; } .mk-card dd { margin: 0; }
+.mk-months { margin-bottom: 14px; }
+.mk-agenda { display: none; }
+@media (max-width: 700px) {
+  .mk-grid { gap: 3px; }
+  .mk-dow { padding: 0; text-align: center; font-size: 11px; }
+  .mk-day { min-height: 74px; min-width: 0; padding: 3px; gap: 3px; border-radius: 8px; }
+  .mk-num { text-align: center; }
+  .mk-day .mk-event { padding: 4px 0; border-radius: 5px; text-align: center; }
+  .mk-day .mk-event b, .mk-day .mk-event span { display: none; }
+  .mk-day .mk-short { display: block; font-style: normal; font-size: 11px; font-weight: 600; }
+  .mk-agenda { display: grid; gap: 10px; margin-top: 18px; }
+  .mk-agenda-day { display: grid; gap: 4px; background: #fff; border: 1px solid #ddd8cb; border-radius: 12px; padding: 10px; font-size: 13px; }
+  .mk-agenda .mk-event { font-size: 14px; padding: 8px 10px; }
+  .mk-row { grid-template-columns: 44px minmax(0, 1fr); } .mk-row .mk-chip { grid-column: 2; justify-self: start; }
+  .mk-card { padding: 14px; }
+  .mk-card dl { grid-template-columns: 1fr; gap: 2px; } .mk-card dd { margin-bottom: 10px; }
+}
