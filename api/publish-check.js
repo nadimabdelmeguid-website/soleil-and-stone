@@ -2,7 +2,7 @@
 // (covers scheduled posts and any save whose immediate rebuild did not run).
 import { handleSchedule } from '@vercel/schedules';
 
-const SITE = 'https://www.soleilandstone.co';
+const SITE = 'https://www.soleilandstone.com';
 const SUPABASE_URL = process.env.PUBLIC_SUPABASE_URL ?? 'https://szdhkttphzvtmljuhcqs.supabase.co';
 const SUPABASE_KEY = process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? 'sb_publishable_iN7aDql5whleXHRCRVNS-w_Awl-iQez';
 const hookPath = /^\/v1\/integrations\/deploy\/prj_[A-Za-z0-9]+\/[A-Za-z0-9_-]+$/;
