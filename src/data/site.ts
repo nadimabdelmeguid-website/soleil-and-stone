@@ -3,7 +3,7 @@ export const site = {
     "SOLEIL & STONE",
 
   url:
-    "https://soleilandstone.co",
+    "https://soleilandstone.com",
 
   location:
     "San Diego, CA",

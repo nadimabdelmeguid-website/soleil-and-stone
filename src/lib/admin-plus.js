@@ -15,7 +15,7 @@ const el = (tag, attrs = {}, ...children) => {
 const button = (label, onclick, cls = "secondary-button") =>
   el("button", { type: "button", class: cls, onclick }, label);
 
-const PRODUCTION_HOSTS = ["soleilandstone.co", "www.soleilandstone.co"];
+const PRODUCTION_HOSTS = ["soleilandstone.com", "www.soleilandstone.com"];
 const isLocal = () => ["localhost", "127.0.0.1"].includes(location.hostname);
 export const isPreview = () => !PRODUCTION_HOSTS.includes(location.hostname) && !isLocal();
 export const adminRedirect = (production) => (isPreview() ? `${location.origin}/admin/` : production);

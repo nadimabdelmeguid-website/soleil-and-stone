@@ -27,7 +27,7 @@ const EVENTSHIP_API_KEY =
 
 
 const USER_AGENT =
-  "Mozilla/5.0 (compatible; SoleilAndStoneEventSync/1.0; +https://www.soleilandstone.co/)";
+  "Mozilla/5.0 (compatible; SoleilAndStoneEventSync/1.0; +https://www.soleilandstone.com/)";
 
 
 const REQUEST_TIMEOUT_MS =

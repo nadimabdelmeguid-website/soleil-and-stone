@@ -4,7 +4,7 @@
 // The database is never changed, so a link comes back if the page does.
 
 const AGENT =
-  "Mozilla/5.0 (compatible; SoleilStoneLinkCheck/1.0; +https://www.soleilandstone.co)";
+  "Mozilla/5.0 (compatible; SoleilStoneLinkCheck/1.0; +https://www.soleilandstone.com)";
 
 async function get(url: string) {
   return fetch(url, {
