@@ -1,55 +1,8 @@
 ---
-import {
-  getCollection
-} from "astro:content";
-
 import BaseLayout from "../layouts/BaseLayout.astro";
 
-import ArticleCard from "../components/ArticleCard.astro";
 import HomeEvents from "../components/HomeEvents.astro";
-
-/* =========================================================
-   FIELD NOTES
-   ========================================================= */
-
-const now =
-  new Date();
-
-
-const fieldNotes =
-  (
-    await getCollection(
-      "fieldNotes"
-    )
-  )
-    .filter(
-      (post) =>
-        !post.data.draft &&
-        post.data.published <= now
-    )
-    .sort(
-      (a, b) =>
-        b.data.published.getTime() -
-        a.data.published.getTime()
-    );
-
-
-/*
- * Homepage:
- * show the two newest published notes
- * that are marked as featured.
- */
-
-const featuredNotes =
-  fieldNotes
-    .filter(
-      (post) =>
-        post.data.featured
-    )
-    .slice(
-      0,
-      2
-    );
+import HomeFieldNotes from "../components/HomeFieldNotes.astro";
 ---
 
 <BaseLayout
@@ -481,169 +434,7 @@ const featuredNotes =
        FIELD NOTES
        ===================================================== -->
 
-  <section
-    class="
-      bg-white
-      border-t
-      border-brand-border
-    "
-  >
-
-    <div
-      class="
-        max-w-6xl
-        w-full
-        mx-auto
-        px-6
-        py-16
-      "
-    >
-
-      <!-- SECTION HEADER -->
-
-      <div
-        class="
-          flex
-          flex-col
-          sm:flex-row
-          sm:items-end
-          justify-between
-          gap-5
-          mb-8
-        "
-      >
-
-        <div>
-
-          <span
-            class="
-              text-[10px]
-              uppercase
-              tracking-[0.2em]
-              text-brand-gold
-              font-semibold
-            "
-          >
-            Field Notes
-          </span>
-
-
-          <h2
-            class="
-              font-serif
-              text-3xl
-              sm:text-4xl
-              text-brand-charcoal
-              mt-2
-            "
-          >
-            Observations From The Field
-          </h2>
-
-        </div>
-
-
-        <a
-          href="/field-notes/"
-          class="
-            inline-flex
-            items-center
-            gap-2
-            text-[11px]
-            uppercase
-            tracking-[0.16em]
-            font-semibold
-            text-brand-charcoal
-            hover:text-brand-gold
-            transition-colors
-          "
-        >
-          All Field Notes
-          <span>→</span>
-        </a>
-
-      </div>
-
-
-
-      <!-- =================================================
-           FEATURED NOTES
-
-           MOBILE:
-           exactly one full card at a time.
-           hard snap to the next card.
-
-           DESKTOP:
-           existing 2-column layout.
-           ================================================= -->
-
-      <div
-        class="
-          home-field-notes-scroll
-          md:grid
-          md:grid-cols-2
-          md:gap-5
-        "
-        aria-label="Featured field notes"
-      >
-
-        {
-          featuredNotes.map(
-            (post) => (
-
-              <div
-                class="
-                  home-field-note-slide
-                "
-              >
-
-                <ArticleCard
-                  post={post}
-                />
-
-              </div>
-
-            )
-          )
-        }
-
-      </div>
-
-
-
-      <!-- MOBILE SWIPE HINT -->
-
-      {
-        featuredNotes.length > 1 && (
-
-          <p
-            class="
-              md:hidden
-              mt-5
-              text-[9px]
-              uppercase
-              tracking-[0.14em]
-              text-brand-slate
-              text-center
-            "
-          >
-            Swipe for next note
-
-            <span
-              class="
-                ml-1
-              "
-            >
-              →
-            </span>
-          </p>
-
-        )
-      }
-
-    </div>
-
-  </section>
+  <HomeFieldNotes />
 
 
 
@@ -719,89 +510,11 @@ const featuredNotes =
 
 
     /* =====================================================
-       FEATURED FIELD NOTES
-
-       MOBILE:
-       - 1 complete card per viewport
-       - mandatory snap
-       - scroll-snap-stop prevents a normal swipe from
-         casually passing over multiple cards
-
-       DESKTOP:
-       - returns to the existing two-column grid
-       ===================================================== */
-
-    .home-field-notes-scroll {
-      display:
-        flex;
-
-      flex-wrap:
-        nowrap;
-
-      gap:
-        0;
-
-      width:
-        100%;
-
-      overflow-x:
-        auto;
-
-      overflow-y:
-        visible;
-
-      overscroll-behavior-inline:
-        contain;
-
-      scroll-behavior:
-        smooth;
-
-      scroll-snap-type:
-        x mandatory;
-
-      -webkit-overflow-scrolling:
-        touch;
-
-      touch-action:
-        pan-x pan-y;
-
-      scrollbar-width:
-        none;
-    }
-
-
-    .home-field-notes-scroll::-webkit-scrollbar {
-      display:
-        none;
-    }
-
-
-    .home-field-note-slide {
-      width:
-        100%;
-
-      min-width:
-        100%;
-
-      flex:
-        0 0 100%;
-
-      scroll-snap-align:
-        start;
-
-      scroll-snap-stop:
-        always;
-    }
-
-
-
-    /* =====================================================
        DESKTOP RESTORATION
 
        From md upward, the existing homepage layout is
        restored exactly:
        - 3 pillars
-       - 2 featured Field Notes
        ===================================================== */
 
     @media (
@@ -846,54 +559,6 @@ const featuredNotes =
           0;
       }
 
-
-      .home-field-notes-scroll {
-        display:
-          grid;
-
-        grid-template-columns:
-          repeat(
-            2,
-            minmax(
-              0,
-              1fr
-            )
-          );
-
-        gap:
-          1.25rem;
-
-        overflow:
-          visible;
-
-        scroll-snap-type:
-          none;
-
-        scroll-behavior:
-          auto;
-
-        touch-action:
-          auto;
-      }
-
-
-      .home-field-note-slide {
-        width:
-          auto;
-
-        min-width:
-          0;
-
-        flex:
-          initial;
-
-        scroll-snap-align:
-          none;
-
-        scroll-snap-stop:
-          normal;
-      }
-
     }
 
 
@@ -907,8 +572,7 @@ const featuredNotes =
         reduce
     ) {
 
-      .home-pillars-scroll,
-      .home-field-notes-scroll {
+      .home-pillars-scroll {
         scroll-behavior:
           auto;
       }
