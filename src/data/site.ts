@@ -9,7 +9,7 @@ export const site = {
     "San Diego, CA",
 
   profileImage:
-    "/profile.png",
+    "/profile.jpg",
 
   linkedin:
     "https://www.linkedin.com/in/nadim-abdel-meguid-aa5229108/",
