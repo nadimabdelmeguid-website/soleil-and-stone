@@ -54,6 +54,8 @@ async function mirror(url) {
 }
 
 async function main() {
+  // The GitHub build check deploys nothing and has no cache: it would download every image each run.
+  if (process.env.GITHUB_ACTIONS) return;
   await fs.mkdir(CACHE, { recursive: true });
   const files = await pages(DIST);
   const text = new Map();
