@@ -11,17 +11,14 @@
     "sync-cms": "tsx scripts/sync-cms.ts"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/sitemap": "^3.6.0",
     "@supabase/supabase-js": "^2.49.4",
     "@vercel/schedules": "0.1.0",
-    "astro": "^7.5.3",
+    "astro": "^5.0.0",
     "cheerio": "^1.0.0",
     "marked": "^15.0.12"
   },
   "devDependencies": {
     "tsx": "^4.0.0"
-  },
-  "engines": {
-    "node": "22.x"
   }
 }
