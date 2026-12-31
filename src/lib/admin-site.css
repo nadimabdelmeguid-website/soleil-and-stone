@@ -56,7 +56,7 @@ body .auth-title { margin-bottom: 26px; }
 .ss-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 22px; background: #fff; border: 1px solid #ddd8cb; border-radius: 18px; font: inherit; color: #22252a; cursor: pointer; }
 .ss-tile:hover { border-color: #c5a059; }
 .ss-tile strong { font-family: "Fraunces", Georgia, serif; font-weight: 400; font-size: 24px; }
-.ss-tile strong::before { content: "+"; display: block; width: 36px; height: 36px; margin-bottom: 14px; border-radius: 50%; background: #22252a; color: #fff; font: 300 24px/34px "Source Sans 3", sans-serif; text-align: center; }
+.ss-tile strong::before { content: "+"; display: block; width: 36px; height: 36px; margin-bottom: 14px; border-radius: 50%; background: #22252a; color: #fff; font: 300 24px/34px "Fraunces", Georgia, serif; text-align: center; }
 .ss-tile span { font-size: 13px; color: #6b7079; }
 .ss-import { display: flex; gap: 10px; margin-top: 14px; }
 .ss-import .input { flex: 1; min-width: 0; border-radius: 999px; padding: 0 20px; }
@@ -129,3 +129,6 @@ body .modal-footer .field-help { display: none; }
 .admin-app:not(.ss-plus)::before { content: ""; position: fixed; inset: 0; background: url(/brand/v2/logo-stacked.png) center / 180px auto no-repeat; pointer-events: none; animation: ss-gone 0s 10s forwards; }
 @keyframes ss-reveal { to { visibility: visible; } }
 @keyframes ss-gone { to { visibility: hidden; } }
+
+/* One font everywhere, form controls included. */
+button, input, select, textarea { font-family: inherit; }
