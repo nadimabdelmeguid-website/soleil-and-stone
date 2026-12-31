@@ -205,6 +205,17 @@ function formatDate(
 
 }
 
+
+const recapSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: recap.title,
+  description: post.data.seoDescription || recap.excerpt,
+  datePublished: publishedTime,
+  image: [new URL(socialImage, Astro.site).href],
+  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
+  author: { "@id": new URL("/about/#nadim", Astro.site).href, "@type": "Person", name: "Nadim Abdel Meguid" }
+};
 ---
 
 <BaseLayout
@@ -216,6 +227,8 @@ function formatDate(
   image={socialImage}
   imageAlt={socialImageAlt}
 >
+
+  <script type="application/ld+json" set:html={JSON.stringify(recapSchema)} />
 
   <article>
 
