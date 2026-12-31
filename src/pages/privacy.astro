@@ -1,0 +1,57 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const email = "nadimabdelmeguid@gmail.com";
+
+const sections = [
+  {
+    title: "What you send me",
+    text: "If you subscribe to the newsletter, I get your email address. If you use the contact form, I get what you fill in: name, email, company, website or LinkedIn, the reason for writing and your message. I use it only to send the newsletter or to reply to you."
+  },
+  {
+    title: "Visits",
+    text: "I use Cloudflare Web Analytics to see which pages get read. It doesn't use cookies or track you across sites, and the site has no advertising cookies. Because nothing tracks you across sites, the site behaves the same whether or not your browser sends a Do Not Track signal."
+  },
+  {
+    title: "Services involved",
+    text: "The site runs on Vercel. Forms are sent through Google, fonts load from Google Fonts and analytics come from Cloudflare. These services receive technical details such as your IP address and browser type. I don't sell your information."
+  }
+];
+---
+
+<BaseLayout
+  title="Privacy | Soleil & Stone"
+  description="What Soleil & Stone collects, why, and how to have it removed."
+>
+
+  <section class="max-w-3xl w-full mx-auto px-6 py-20">
+
+    <span class="inline-block text-[10px] uppercase tracking-[0.2em] text-brand-gold font-semibold mb-5">
+      Privacy
+    </span>
+
+    <h1 class="font-serif text-4xl sm:text-5xl text-brand-charcoal leading-[1.15] mb-10">
+      Your information
+    </h1>
+
+    {sections.map((section) => (
+      <div class="mb-8">
+        <h2 class="font-serif text-2xl text-brand-charcoal mb-3">{section.title}</h2>
+        <p class="text-base text-brand-slate leading-relaxed font-light">{section.text}</p>
+      </div>
+    ))}
+
+    <div class="mb-8">
+      <h2 class="font-serif text-2xl text-brand-charcoal mb-3">Your choices</h2>
+      <p class="text-base text-brand-slate leading-relaxed font-light">
+        To see, correct or delete what you sent, or to stop the newsletter, email
+        <a href={`mailto:${email}`} class="underline break-all">{email}</a>.
+        Changes to this note will be posted on this page.
+      </p>
+    </div>
+
+    <p class="text-xs text-brand-slate font-light">Effective December 31, 2026</p>
+
+  </section>
+
+</BaseLayout>
