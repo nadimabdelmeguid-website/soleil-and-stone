@@ -1,3 +1,5 @@
+import { placePhotos } from "./place-photos.mjs";
+import fieldNotePhotos from "../src/data/field-note-photos.json";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { readCmsResource } from "./cms-read.mjs";
@@ -790,7 +792,7 @@ export const fieldworkIndustryLogos =
         FIELD_NOTES_DIR,
         `${note.slug}.md`
       ),
-      `${frontmatter}${note.content_markdown || ""}\n`,
+      `${frontmatter}${placePhotos(note.content_markdown || "", (fieldNotePhotos as Record<string, any[]>)[note.slug])}\n`,
       "utf8"
     );
   }
