@@ -25,6 +25,19 @@ async function pages(dir) {
 }
 
 const request = (url, method) => fetch(url, { method, signal: AbortSignal.timeout(20_000) });
+const md5 = (data) => createHash('md5').update(data).digest();
+
+// A build with an empty cache takes the copy the live site already serves, but only
+// when it matches Supabase's fingerprint of the file, so nothing is downloaded twice.
+async function fromLiveSite(url, etag) {
+  const want = etag?.replace(/^W\/|"/g, '');
+  if (!want) return null;
+  const res = await request(`${SITE}/media/${url.slice(BUCKET.length)}`, 'GET').catch(() => null);
+  if (!res?.ok) return null;
+  const bytes = Buffer.from(await res.arrayBuffer().catch(() => new ArrayBuffer(0)));
+  const whole = md5(bytes);
+  return [whole.toString('hex'), `${md5(whole).toString('hex')}-1`].includes(want) ? bytes : null;
+}
 
 async function mirror(url) {
   const name = decodeURIComponent(url.slice(BUCKET.length));
@@ -37,6 +50,14 @@ async function mirror(url) {
   let bytes = meta && (!etag || etag === meta) ? await fs.readFile(saved).catch(() => null) : null;
   let version = meta;
   let downloaded = 0;
+  if (!bytes) {
+    bytes = await fromLiveSite(url, etag);
+    if (bytes) {
+      version = etag;
+      await fs.writeFile(saved, bytes);
+      await fs.writeFile(`${saved}.etag`, version);
+    }
+  }
   if (!bytes) {
     const res = await request(url, 'GET');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
