@@ -29,7 +29,27 @@
   "headers": [
     {
       "source": "/media/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "soleil-and-stone.vercel.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ],
   "functions": {
@@ -61,7 +81,8 @@
   },
   "git": {
     "deploymentEnabled": {
-      "design/field-notes-d": false
+      "design/field-notes-d": false,
+      "seo-meta": false
     }
   }
 }

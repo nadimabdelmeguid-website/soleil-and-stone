@@ -6,7 +6,7 @@ export default defineConfig({
 
   integrations: [
     sitemap({
-      filter: (url) => !/^\/admin(?:\/|$)/.test(new URL(url).pathname),
+      filter: (url) => !/^\/(admin|search)(?:\/|$)/.test(new URL(url).pathname),
     })
   ]
 });
