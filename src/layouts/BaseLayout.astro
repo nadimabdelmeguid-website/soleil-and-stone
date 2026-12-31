@@ -21,6 +21,8 @@ interface Props {
    */
   imageAlt?: string;
 
+  noindex?: boolean;
+
   type?: "website" | "article";
 
   publishedTime?: string;
@@ -54,7 +56,9 @@ const {
 
   canonicalURL,
 
-  articleSection
+  articleSection,
+
+  noindex = false
 } =
   Astro.props;
 
@@ -96,17 +100,24 @@ const structuredData = {
   "@context":
     "https://schema.org",
 
-  "@type":
-    "WebSite",
-
-  name:
-    "Soleil & Stone",
-
-  url:
-    siteOrigin,
-
-  description:
-    "Field notes, communities and ventures at the intersection of hardware, commercialization and innovation ecosystems."
+  "@graph": [
+    {
+      "@type": "WebSite",
+      name: "Soleil & Stone",
+      alternateName: "Soleil and Stone",
+      url: `${siteOrigin}/`,
+      description:
+        "Field notes, communities and ventures at the intersection of hardware, commercialization and innovation ecosystems.",
+      publisher: { "@id": `${siteOrigin}/about/#nadim` }
+    },
+    {
+      "@type": "Person",
+      "@id": `${siteOrigin}/about/#nadim`,
+      name: "Nadim Abdel Meguid",
+      url: `${siteOrigin}/about/`,
+      sameAs: ["https://www.linkedin.com/in/nadim-abdel-meguid-aa5229108/"]
+    }
+  ]
 
 };
 ---
@@ -161,7 +172,7 @@ const structuredData = {
 
   <meta
     name="robots"
-    content="index, follow"
+    content={noindex ? "noindex, follow" : "index, follow"}
   />
 
 
@@ -226,20 +237,32 @@ const structuredData = {
     content={socialImage}
   />
 
-  <meta
-    property="og:image:type"
-    content="image/png"
-  />
+  {image === "/brand/v2/social.png" && (
+    <>
+      <meta
+        property="og:image:type"
+        content="image/png"
+      />
+    </>
+  )}
 
-  <meta
-    property="og:image:width"
-    content="1200"
-  />
+  {image === "/brand/v2/social.png" && (
+    <>
+      <meta
+        property="og:image:width"
+        content="1200"
+      />
+    </>
+  )}
 
-  <meta
-    property="og:image:height"
-    content="630"
-  />
+  {image === "/brand/v2/social.png" && (
+    <>
+      <meta
+        property="og:image:height"
+        content="630"
+      />
+    </>
+  )}
 
   <meta
     property="og:image:alt"
