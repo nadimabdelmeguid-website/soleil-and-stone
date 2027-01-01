@@ -65,7 +65,7 @@
 .ss-unwritten { background: #fbe9c6; color: #7a4d00; }
 /* Phone: title and status on their own lines, then the date, then the buttons. */
 @media (max-width: 700px) {
-  .ss-row.ss-draft { flex-wrap: wrap; gap: 10px; padding: 14px 0; }
+  #ss-home .ss-row.ss-draft, .ss-row.ss-draft { flex-wrap: wrap; gap: 10px; padding: 14px 0; }
   .ss-draft .ss-row-text { flex: 1 0 100%; }
   .ss-draft .ss-row-text strong { font-size: 16px; }
   .ss-draft .ss-target-label { flex: 1 0 100%; white-space: nowrap; }
