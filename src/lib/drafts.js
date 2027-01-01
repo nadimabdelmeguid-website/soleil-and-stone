@@ -56,7 +56,31 @@ async function saveDate(ctx, draft, date) {
   await loadDrafts(ctx);
 }
 
-export function draftRows(ctx, { el, button, open }) {
+// Drops a planned piece from Drafts and the calendar. Its LinkedIn posts stay ("story" means LinkedIn only).
+async function removePlanned(ctx, draft, rerender) {
+  const { data: current, error: readError } = await ctx.supabase.from("marketing_plan").select("*").eq("id", draft.planId).maybeSingle();
+  let error = readError;
+  if (!error && current) {
+    ({ error } = await ctx.supabase.from("marketing_plan").upsert({ id: draft.planId, data: { ...current.data, story: true }, updated_at: new Date().toISOString() }));
+  }
+  ctx.showToast(error ? "Not removed. Try again." : "Removed from Drafts.", error ? "error" : "success");
+  if (error) return;
+  forgetPlan();
+  await loadDrafts(ctx);
+  rerender();
+}
+
+// Two taps, so a stray one removes nothing.
+function removeButton(ctx, draft, button, rerender) {
+  const node = button("Remove", () => {
+    if (node.textContent !== "Confirm remove") { node.textContent = "Confirm remove"; return; }
+    node.disabled = true;
+    removePlanned(ctx, draft, rerender);
+  }, "ss-link");
+  return node;
+}
+
+export function draftRows(ctx, { el, button, open, rerender }) {
   const today = new Date().toLocaleDateString("en-CA");
   const drafts = listDrafts(ctx.state);
   if (failed) return [el("p", { class: "ss-empty" }, "Couldn't load planned drafts. Refresh to try again.")];
@@ -69,6 +93,7 @@ export function draftRows(ctx, { el, button, open }) {
     return el("div", { class: "ss-row" },
       el("div", { class: "ss-row-text" }, el("strong", {}, d.title), el("span", {}, late ? `${d.kind} · target date passed` : d.kind)),
       el("label", { class: "ss-target-label" }, el("span", {}, "Aim to post"), input),
-      button(d.row ? "Open" : "Edit", () => (d.row ? startNote(d.row) : open(d.type, d.id))));
+      button(d.row ? "Open" : "Edit", () => (d.row ? startNote(d.row) : open(d.type, d.id))),
+      d.row ? removeButton(ctx, d, button, rerender) : null);
   });
 }
