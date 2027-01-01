@@ -468,3 +468,39 @@ h1.font-serif em, h2.font-serif em {
 
 /* One font on the whole site: Fraunces. 300 is faint for running text. */
 body .font-light { font-weight: 400; }
+
+
+/* =========================================================
+   PHOTO HERO (field notes and event recaps)
+   ========================================================= */
+
+  .fn-a-hero { position: relative; border-radius: 18px; overflow: hidden; background: #16140f; height: 420px; }
+  .fn-a-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .fn-a-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(12,11,9,.9), rgba(12,11,9,0) 70%); }
+  .fn-a-title { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 18px; color: #F6F1E6; }
+  .fn-a-title span { display: block; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #D8B66A; font-weight: 600; margin-bottom: 10px; }
+  .fn-a-title h1.font-serif { font-size: 30px; line-height: 1.1; color: #F6F1E6; }
+  .fn-a-title h1 em, .fn-a-title h1 .accent { color: #D8B66A; }
+  .fn-a-plain { height: auto; min-height: 240px; }
+  .fn-a-plain::after { display: none; }
+  .fn-a-plain .fn-a-title { position: static; padding: 90px 22px 26px; }
+  @media (min-width: 640px) {
+    .fn-a-hero:not(.fn-a-plain) { height: 500px; }
+    .fn-a-title { left: 44px; right: 44px; bottom: 36px; }
+    .fn-a-title h1.font-serif { font-size: 48px; max-width: 860px; }
+  }
+
+
+/* =========================================================
+   SHARED SHAPES: rounded photos and cards, pill controls
+   ========================================================= */
+
+main img:where(:not([src*="logo"]):not([src*="tradeshows"])) { border-radius: 14px; }
+main img.rounded-full, footer img.rounded-full, main .fn-a-hero img { border-radius: 9999px; }
+main .fn-a-hero img { border-radius: 0; }
+main .border:where(:not(input):not(select):not(textarea):not(a.inline-flex):not(button):not(img):not(.rounded-full)) { border-radius: 14px; overflow: hidden; }
+main a.inline-flex:is(.border, [class*="bg-brand-"]), main button[type="submit"] { border-radius: 9999px; }
+main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), main select { border-radius: 9999px; }
+main textarea { border-radius: 18px; }
+footer #footer-newsletter-email { border-radius: 9999px 0 0 9999px; }
+footer #footer-newsletter-submit { border-radius: 0 9999px 9999px 0; }
