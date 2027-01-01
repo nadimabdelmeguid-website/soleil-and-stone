@@ -1,3 +1,5 @@
+import fieldNotePhotos from "../data/field-note-photos.json";
+
 /* Hook lines for Field Notes. A hero image set in the admin wins; otherwise the
    real event photo listed by slug in "picked" is used. */
 const picked = {
@@ -27,9 +29,47 @@ export const pullQuote = {
   tail: "for me."
 };
 
+/* Each picture shows at most twice on the whole site (Dec 2026). Covers that are also
+   recap photos are swapped here for free stock photos. A different hero set in the
+   admin no longer matches the old file name, so it wins as usual. */
+const swaps = {
+  "dc93179c5d283b53a9c9b0ccd96df2222ad781b8": "video",
+  "nearshoring-3": "beyond",
+  "mix-exhibitors": "scale",
+  "whatsapp-image-2026-10-14-at-10-40-24-am-5": "grassroots",
+  "scale-1": "acoustic",
+  "biotech-1": "community",
+  "biotech-3": "usecase",
+  "stmicroelectronics-booth": "tradeoff",
+  "picture-1": "intro",
+  "defense-tech-2": "plan",
+  "7fa8aec7158efac1a9fe274088a1cac43ca08c18": "conversation"
+};
+
+const swapped = (url) => {
+  const key = Object.keys(swaps).find((name) => url.includes(name));
+  return key ? `/field-notes/cover-${swaps[key]}.jpg` : url;
+};
+
+/* Listing cards must not repeat a cover that already shows on its note and once in a list,
+   so the second list spot uses one of the note's own inline photos instead. */
+const extras = {
+  "what-hosting-the-mixer-has-taught-me-df8d91": {
+    home: "/field-notes/cover-mixer-card.jpg",
+    list: "/field-notes/cover-mixer-list.jpg"
+  }
+};
+
+export function cardArt(post, spot) {
+  const own = fieldNotePhotos[post.id] || [];
+  const extra = extras[post.id];
+  if (spot === "home") return extra?.home || own[0]?.src || noteArt(post).photo;
+  return extra?.list || own[1]?.src || noteArt(post).photo;
+}
+
 export function noteArt(post) {
   return {
-    photo: post.data.heroImage || picked[post.id] || "",
+    photo: swapped(post.data.heroImage || picked[post.id] || ""),
     position: "50% 50%",
     hook: hooks[post.id] || (post.data.description || "").match(/^.*?[.!?](?=\s|$)/)?.[0] || post.data.description || ""
   };
