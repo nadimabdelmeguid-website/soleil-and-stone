@@ -54,3 +54,8 @@
 .ss-tab[aria-pressed="true"] { border-color: #c5a059; color: #c5a059; }
 #ss-preview iframe { flex: 1; width: 100%; border: 0; background: #fff; align-self: center; }
 #ss-preview iframe.ss-phone { width: min(390px, 100%); }
+
+/* Drafts on Home */
+.ss-empty { margin: 0; font-size: 13px; color: #6b7079; }
+.ss-target-label { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #6b7079; }
+.ss-target { width: 160px; padding: 6px 8px; font-size: 13px; }
