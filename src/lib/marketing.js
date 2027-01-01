@@ -173,9 +173,8 @@ function list() {
     const status = !left.length ? ["posted", "✓ Posted"] : left.length < d.posts.length ? ["ready", `${d.posts.length - left.length} of ${d.posts.length} posted`] : d.note ? ["ready", "Draft ready for your OK"] : ["needs", "Needs your words"];
     return el("button", { type: "button", class: "mk-row", onclick: () => show("posts", r.id) },
       el("span", { class: "mk-date" }, el("strong", {}, day(d.date, { day: "numeric" })), day(d.date, { month: "short" })),
-      el("span", { class: "mk-row-text" }, el("strong", {}, d.title), catPill(d.story ? "linkedin" : isRecap(d) ? "recap" : "field-note"),
-        el("span", {}, d.story ? "LinkedIn only" : `${kindName(d)} + ${d.posts.length} LinkedIn post${d.posts.length > 1 ? "s" : ""}`)),
-      chip(status));
+      el("span", { class: "mk-row-text" }, el("strong", {}, d.title), el("span", { class: "ss-pills" }, catPill(d.story ? "linkedin" : isRecap(d) ? "recap" : "field-note"), chip(status)),
+        el("span", {}, d.story ? "LinkedIn only" : `${kindName(d)} + ${d.posts.length} LinkedIn post${d.posts.length > 1 ? "s" : ""}`)));
   });
   return el("div", {},
     el("div", { class: "filters mk-months" }, tab("todo", `To do (${todo.length})`), tab("posted", `Posted (${done.length})`)),

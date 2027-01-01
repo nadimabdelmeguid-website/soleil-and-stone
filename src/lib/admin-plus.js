@@ -646,14 +646,24 @@ const THUMB_KEYS = { "data-edit-event": "events", "data-edit-field-note": "field
 function tagRow(row, kind) {
   const meta = row.querySelector(".row-meta");
   if (!meta) return;
-  const pills = el("span", { class: "ss-pills" }, catPill(kind));
+  const pills = el("span", { class: "ss-pills" }, ...(kind ? [catPill(kind)] : []));
   const status = meta.querySelector(".status-pill");
   if (status) pills.append(status);
   while (meta.lastElementChild?.textContent.trim() === "\u2022") meta.lastElementChild.remove();
   meta.prepend(pills);
 }
 
+// Communities, organizations and speakers have no category, just the status pill up front.
+function tagPlainRows() {
+  $$("[data-edit-community], [data-edit-organization], [data-edit-person]").forEach((edit) => {
+    const row = edit.closest(".content-row");
+    if (!row || row.querySelector(".ss-pills")) return;
+    tagRow(row);
+  });
+}
+
 function decorateRows() {
+  tagPlainRows();
   for (const [attr, list] of Object.entries(THUMB_KEYS)) {
     $$(`.content-row [${attr}]`).forEach((edit) => {
       const row = edit.closest(".content-row");
@@ -670,7 +680,7 @@ function decorateRows() {
 }
 
 function watchLists() {
-  ["events-list", "field-notes-list", "recaps-list"].forEach((id) => {
+  ["events-list", "field-notes-list", "recaps-list", "communities-list", "organizations-list", "people-list"].forEach((id) => {
     const list = document.getElementById(id);
     if (list) new MutationObserver(decorateRows).observe(list, { childList: true });
   });
