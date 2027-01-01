@@ -88,6 +88,9 @@
 .ss-plus .status-pill.draft { background: #fbe9c6; color: #7a4d00; }
 .ss-plus .status-pill.scheduled { background: #dbe8f8; color: #0a4f99; }
 .mk-chip { font-weight: 600; }
+.mk-chip.mk-needs { background: #fbe9c6; color: #7a4d00; }
+.mk-chip.mk-ready { background: #dcefdc; color: #1f5c2a; }
+.mk-row-text .ss-pills .mk-chip { padding: 2px 9px; line-height: 1.5; }
 .mk-row-text .ss-kind { align-self: flex-start; }
 /* Phone: compact cards on every admin list. */
 @media (max-width: 700px) {
