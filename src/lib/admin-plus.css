@@ -72,6 +72,37 @@
 .ss-kind-event { background: #fbe0ea; color: #8c2650; }
 .ss-kind-hosted { background: #f8ded0; color: #8f3a1c; }
 .ss-kind-linkedin { background: #dbe8f8; color: #0a4f99; }
+.ss-kind-co-organized { background: #efe3d6; color: #6e4520; }
+.ss-kind-exhibitor { background: #e2e4fa; color: #333c98; }
+.ss-kind-trade-show { background: #dfe6ec; color: #2f4a60; }
+.ss-kind-conference { background: #f6dcf2; color: #7c2070; }
+.ss-kind-mixer { background: #fadada; color: #9a2222; }
+.ss-kind-meetup { background: #e8efc9; color: #4f5c10; }
+.ss-kind-workshop { background: #d7eefa; color: #0b5877; }
+.ss-kind-demo-day { background: #ecdccf; color: #7a3b2a; }
+.ss-row-text .ss-state.ss-missing { white-space: normal; color: #7a4d00; font-size: 12px; }
+.ss-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 0 100%; }
+/* Status pills everywhere look like Written / Not written yet. */
+.ss-plus .status-pill, .ss-plus .feature-status-badge { min-height: 0; padding: 2px 9px; border: 0; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.5; letter-spacing: 0; text-transform: capitalize; background: #ece8df; color: #4a505a; opacity: 1; }
+.ss-plus .status-pill.published, .ss-plus .status-pill.active { background: #dcefdc; color: #1f5c2a; }
+.ss-plus .status-pill.draft { background: #fbe9c6; color: #7a4d00; }
+.ss-plus .status-pill.scheduled { background: #dbe8f8; color: #0a4f99; }
+.mk-chip { font-weight: 600; }
+.mk-row-text .ss-kind { align-self: flex-start; }
+/* Phone: compact cards on every admin list. */
+@media (max-width: 700px) {
+  .ss-plus.ss-plus .content-list { gap: 8px; }
+  .ss-plus.ss-plus .content-row { grid-template-columns: 56px minmax(0, 1fr); gap: 10px; padding: 8px 10px; border-radius: 14px; contain-intrinsic-size: auto 80px; }
+  .ss-plus.ss-plus .content-row:not([data-ss-done]) { grid-template-columns: minmax(0, 1fr); }
+  .ss-plus .ss-row-img { width: 56px; height: 56px; border-radius: 10px; }
+  .ss-plus.ss-plus .row-title { font-size: 15px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .ss-plus .row-meta { margin-top: 4px; gap: 3px 6px; font-size: 12px; }
+  .ss-plus .row-meta > span:not(.ss-pills) { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ss-plus .row-description { margin-top: 3px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+  #ss-home .ss-card .ss-row { gap: 10px; padding: 8px 0; }
+  #ss-home .ss-card .ss-row:not(.ss-draft) > button { height: 34px; min-height: 0; padding: 0 14px; font-size: 13px; flex: none; }
+  .mk-row { padding: 10px 12px; gap: 10px; border-radius: 14px; }
+}
 /* Phone: title and status on their own lines, then the date, then the buttons. */
 @media (max-width: 700px) {
   #ss-home .ss-row.ss-draft, .ss-row.ss-draft { flex-wrap: wrap; gap: 6px 10px; padding: 10px 0; }

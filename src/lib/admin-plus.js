@@ -2,6 +2,7 @@
 // Layered on top of the existing admin: every original field keeps its id and behaviour.
 
 import { draftRows, loadDrafts } from "./drafts.js";
+import { catPill, eventKind } from "./cat-pill.js";
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
@@ -581,7 +582,8 @@ const FIELDS = {
 const TYPE = { events: "event", "field-notes": "field-note", recaps: "recap" };
 
 function row(title, sub, ...actions) {
-  return el("div", { class: "ss-row" }, el("div", { class: "ss-row-text" }, el("strong", {}, title), el("span", {}, sub)), ...actions);
+  return el("div", { class: "ss-row" }, el("div", { class: "ss-row-text" }, el("strong", {}, title),
+    el("span", Array.isArray(sub) ? { class: "ss-draft-meta" } : {}, ...[].concat(sub))), ...actions);
 }
 const card = (title, ...children) => el("section", { class: "ss-card" }, el("h2", {}, title), ...children);
 
@@ -640,6 +642,17 @@ function setupHeader() {
 
 const THUMB_KEYS = { "data-edit-event": "events", "data-edit-field-note": "fieldNotes", "data-edit-recap": "recaps" };
 
+// Category and status pills lead the line under each title.
+function tagRow(row, kind) {
+  const meta = row.querySelector(".row-meta");
+  if (!meta) return;
+  const pills = el("span", { class: "ss-pills" }, catPill(kind));
+  const status = meta.querySelector(".status-pill");
+  if (status) pills.append(status);
+  while (meta.lastElementChild?.textContent.trim() === "\u2022") meta.lastElementChild.remove();
+  meta.prepend(pills);
+}
+
 function decorateRows() {
   for (const [attr, list] of Object.entries(THUMB_KEYS)) {
     $$(`.content-row [${attr}]`).forEach((edit) => {
@@ -647,6 +660,7 @@ function decorateRows() {
       if (row.dataset.ssDone) return;
       row.dataset.ssDone = "1";
       const record = ctx.state[list].find((i) => String(i.id) === edit.getAttribute(attr));
+      tagRow(row, list === "events" ? eventKind(record) : list === "recaps" ? "recap" : "field-note");
       const mediaId = record?.cover_media_id || record?.hero_media_id;
       const url = ctx.state.media.find((m) => String(m.id) === String(mediaId))?.public_url || record?.image_url;
       row.prepend(url ? el("img", { class: "ss-row-img", src: url, alt: "", loading: "lazy" }) : el("span", { class: "ss-row-img", "aria-hidden": "true" }));
@@ -699,22 +713,23 @@ function renderHome() {
     const day = (v) => new Date(v.length === 10 ? `${v}T12:00:00` : v).toLocaleDateString([], { month: "short", day: "numeric" });
     const coming = [
       ...state.events.filter((e) => e.status !== "archived" && (e.end_date || e.start_date) >= today)
-        .map((e) => ({ at: e.start_date, type: "event", id: e.id, title: e.title, sub: [day(e.start_date), e.city, e.status].filter(Boolean).join(" · ") })),
+        .map((e) => ({ at: e.start_date, type: "event", id: e.id, title: e.title, kind: eventKind(e), sub: [day(e.start_date), e.city, e.status].filter(Boolean).join(" · ") })),
       ...items.filter((i) => i.contentSection !== "events" && i.status === "published" && new Date(i.published_at) > new Date())
-        .map((i) => ({ at: i.published_at, type: TYPE[i.contentSection], id: i.id, title: i.title, sub: `${day(i.published_at)} · scheduled post` })),
+        .map((i) => ({ at: i.published_at, type: TYPE[i.contentSection], id: i.id, title: i.title, kind: TYPE[i.contentSection], sub: `${day(i.published_at)} · scheduled post` })),
     ].sort((a, b) => String(a.at).localeCompare(String(b.at))).slice(0, 5);
 
     const shown = showAllAttention ? attention : attention.slice(0, 3);
     home.replaceChildren(...[
-      drafts.length ? card("Unfinished", ...drafts.map((d) => row(d.title || `Untitled ${EDITORS[d.type].label}`, `${EDITORS[d.type].label} · ${clock(d.at)}`,
+      drafts.length ? card("Unfinished", ...drafts.map((d) => row(d.title || `Untitled ${EDITORS[d.type].label}`, [catPill(d.type === "event" ? eventKind(state.events.find((e) => e.id === d.id)) : d.type), clock(d.at)],
         button("Continue", () => EDITORS[d.type].open(d.id)),
         button("Discard", () => { if (confirm("Discard this unsaved draft?")) { localStorage.removeItem(d.key); renderHome(); } }, "ss-link")))) : null,
       attention.length ? card(`To fix · ${attention.length}`,
-        ...shown.map((i) => row(i.title, `${EDITORS[TYPE[i.contentSection]].label} · missing ${i.missing.join(", ").toLowerCase()}`,
+        ...shown.map((i) => row(i.title, [catPill(i.contentSection === "events" ? eventKind(i) : TYPE[i.contentSection]),
+          el("b", { class: "ss-state ss-unwritten ss-missing" }, `Missing ${i.missing.join(", ").toLowerCase()}`)],
           button(/image|logo/i.test(i.missing[0]) ? "Add image" : "Fix", () => openAndFocus(TYPE[i.contentSection], i.id, FIELDS[i.contentSection][i.missing[0]])))),
         attention.length > 3 ? button(showAllAttention ? "Show fewer" : `Show all ${attention.length}`, () => { showAllAttention = !showAllAttention; renderHome(); }, "ss-link") : null) : null,
       card("Drafts", ...draftRows(ctx, { el, button, open: (type, id) => EDITORS[type].open(id), rerender: renderHome })),
-      coming.length ? card("Coming up", ...coming.map((c) => row(c.title, c.sub, button("Edit", () => EDITORS[c.type].open(c.id))))) : null,
+      coming.length ? card("Coming up", ...coming.map((c) => row(c.title, [catPill(c.kind), c.sub], button("Edit", () => EDITORS[c.type].open(c.id))))) : null,
     ].filter(Boolean));
     const count = $("#ss-home-count");
     if (count) count.textContent = attention.length || "";
