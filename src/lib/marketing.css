@@ -50,3 +50,6 @@
   .mk-card { padding: 14px; }
   .mk-card dl { grid-template-columns: 1fr; gap: 2px; } .mk-card dd { margin-bottom: 10px; }
 }
+/* LinkedIn posts that share a Field Note stand out from other posts. */
+.mk-event-post.mk-event-fieldnote { background: #c7a25a; color: #17181a; }
+.mk-link { display: block; margin-top: 8px; font-size: 13px; overflow-wrap: anywhere; color: #22252a; }

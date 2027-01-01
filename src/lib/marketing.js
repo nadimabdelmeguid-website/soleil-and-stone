@@ -51,7 +51,7 @@ function show(next, id = null, target = null, source = "posts") {
 function calendar() {
   const events = [...posts().flatMap((r) => [
     { date: r.data.date, id: r.id, kind: "note", target: "note", done: published(r.data), name: kindName(r.data), label: r.data.story ? null : r.data.title },
-    ...r.data.posts.map((p, i) => ({ date: p.date, id: r.id, kind: "post", target: i, done: !!p.posted, label: i || r.data.story ? p.label.replace(/^Second post(, [^:]+)?: /, "").replace(/^Post$/, r.data.title) : r.data.title })),
+    ...r.data.posts.map((p, i) => ({ date: p.date, id: r.id, kind: "post", target: i, done: !!p.posted, fieldNote: !i && (r.data.story ? /^Field Note/i.test(r.data.title) : kindName(r.data) === "Field Note"), label: i || r.data.story ? p.label.replace(/^Second post(, [^:]+)?: /, "").replace(/^Post$/, r.data.title) : r.data.title })),
   ]).filter((e) => e.label),
     ...(rows.find((r) => r.id === "photo-tasks")?.data.tasks ?? []).map((t) => ({ date: t.date, kind: "photo", label: t.title, shots: t.shots }))]
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -64,9 +64,9 @@ function calendar() {
   const openItem = (e) => (e.kind === "photo"
     ? document.getElementById(`mk-${e.date}`)?.scrollIntoView({ behavior: "smooth", block: "center" })
     : show("posts", e.id, e.target, "calendar"));
-  const item = (e) => el("button", { type: "button", class: `mk-event mk-event-${e.kind}${e.done ? " mk-done" : ""}`, title: e.done ? `Posted: ${e.label}` : e.label, onclick: () => openItem(e) },
-    el("b", {}, `${e.done ? "✓ Posted · " : ""}${e.kind === "note" ? e.name : e.kind === "photo" ? "Photos" : "LinkedIn"}`), el("span", {}, ` ${e.label}`),
-    el("i", { class: "mk-short" }, `${e.done ? "✓ " : ""}${e.kind === "photo" ? "Photo" : e.kind === "post" ? "Post" : e.name === "Recap" ? "Recap" : "Note"}`));
+  const item = (e) => el("button", { type: "button", class: `mk-event mk-event-${e.kind}${e.fieldNote ? " mk-event-fieldnote" : ""}${e.done ? " mk-done" : ""}`, title: e.done ? `Posted: ${e.label}` : e.label, onclick: () => openItem(e) },
+    el("b", {}, `${e.done ? "✓ Posted · " : ""}${e.kind === "note" ? e.name : e.kind === "photo" ? "Photos" : e.fieldNote ? "Field Note post" : "LinkedIn"}`), el("span", {}, ` ${e.label}`),
+    el("i", { class: "mk-short" }, `${e.done ? "✓ " : ""}${e.kind === "photo" ? "Photo" : e.kind === "post" ? (e.fieldNote ? "Note post" : "Post") : e.name === "Recap" ? "Recap" : "Note"}`));
   const agenda = el("div", { class: "mk-agenda" });
   for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) {
     const iso = `${month}-${String(d).padStart(2, "0")}`;
@@ -134,6 +134,7 @@ function detail(row) {
     return el("section", { class: `mk-card${focus === d.posts.indexOf(post) ? " mk-focus" : ""}`, "data-piece": d.posts.indexOf(post) },
       el("div", { class: "mk-head" }, el("h3", {}, `${post.label.startsWith("Second") ? "Second LinkedIn post" : "LinkedIn post"} · ${day(post.date)}`), status),
       box,
+      ...(post.text.match(/https:\/\/[^\s)]+/g) ?? []).map((url) => el("a", { class: "mk-link", href: url, target: "_blank", rel: "noopener" }, "Open link: " + url.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, ""))),
       el("div", { class: "mk-actions" }, keep,
         el("button", { type: "button", class: "secondary-button", onclick: () => navigator.clipboard.writeText(post.text).then(() => ctx.showToast("Copied.")) }, "Copy"),
         done));
