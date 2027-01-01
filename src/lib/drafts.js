@@ -26,7 +26,7 @@ export function listDrafts(state) {
       const planned = plan.find((p) => p.type === type && same(p.row.data.title, item.title));
       if (planned) used.add(planned.row.id);
       if (item.status !== "draft") continue;
-      out.push({ key: item.id, id: item.id, type, title: item.title || `Untitled ${label}`, kind: `${label} · saved draft`,
+      out.push({ key: item.id, id: item.id, type, title: item.title || `Untitled ${label}`, kind: label, written: true,
         date: planned?.row.data.date ?? targets[item.id] ?? "", planId: planned?.row.id });
     }
   }
@@ -34,7 +34,7 @@ export function listDrafts(state) {
     if (used.has(row.id)) continue;
     const label = type === "recap" ? "Recap" : "Field Note";
     out.push({ key: row.id, planId: row.id, row, type, title: row.data.title, date: row.data.date ?? "",
-      kind: `${label} · ${row.data.note ? "draft written" : "planned, not written yet"}` });
+      kind: label, written: Boolean(row.data.note) });
   }
   return out.sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
 }
@@ -90,8 +90,11 @@ export function draftRows(ctx, { el, button, open, rerender }) {
     const input = el("input", { type: "date", class: "input ss-target", value: d.date, "aria-label": `Target date for ${d.title}` });
     input.addEventListener("change", () => { if (input.value >= "2026-01-01") saveDate(ctx, d, input.value); });
     const late = d.date && d.date < today;
-    return el("div", { class: "ss-row" },
-      el("div", { class: "ss-row-text" }, el("strong", {}, d.title), el("span", {}, late ? `${d.kind} · target date passed` : d.kind)),
+    return el("div", { class: "ss-row ss-draft" },
+      el("div", { class: "ss-row-text" }, el("strong", {}, d.title),
+        el("span", { class: "ss-draft-meta" },
+          el("b", { class: `ss-state ${d.written ? "ss-written" : "ss-unwritten"}` }, d.written ? "Written" : "Not written yet"),
+          late ? `${d.kind} · target date passed` : d.kind)),
       el("label", { class: "ss-target-label" }, el("span", {}, "Aim to post"), input),
       button(d.row ? "Open" : "Edit", () => (d.row ? startNote(d.row) : open(d.type, d.id))),
       d.row ? removeButton(ctx, d, button, rerender) : null);
