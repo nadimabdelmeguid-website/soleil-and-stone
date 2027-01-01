@@ -46,7 +46,7 @@ const swaps = {
   "7fa8aec7158efac1a9fe274088a1cac43ca08c18": "conversation"
 };
 
-const swapped = (url) => {
+export const swapped = (url) => {
   const key = Object.keys(swaps).find((name) => url.includes(name));
   return key ? `/field-notes/cover-${swaps[key]}.jpg` : url;
 };
