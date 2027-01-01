@@ -2,6 +2,7 @@
 // The date is a reminder only. It never schedules or publishes anything.
 // Dates live in the private marketing_plan table: planned pieces use their plan
 // date (so the Marketing calendar matches), other drafts go in the "targets" row.
+import { catPill, eventKind } from "./cat-pill.js";
 import { forgetPlan, startNote } from "./marketing.js";
 
 let rows = [];
@@ -27,7 +28,7 @@ export function listDrafts(state) {
       const planned = plan.find((p) => p.type === type && same(p.row.data.title, item.title));
       if (planned) used.add(planned.row.id);
       if (item.status !== "draft") continue;
-      out.push({ key: item.id, id: item.id, type, title: item.title || `Untitled ${label}`, kind: label, written: true,
+      out.push({ key: item.id, id: item.id, type, cat: type === "event" ? eventKind(item) : type, title: item.title || `Untitled ${label}`, kind: label, written: true,
         date: planned?.row.data.date ?? targets[item.id] ?? "", planId: planned?.row.id,
         text: item.content_markdown || item.description || "" });
     }
@@ -35,7 +36,7 @@ export function listDrafts(state) {
   for (const { row, type } of plan) {
     if (used.has(row.id)) continue;
     const label = type === "recap" ? "Recap" : "Field Note";
-    out.push({ key: row.id, planId: row.id, row, type, title: row.data.title, date: row.data.date ?? "",
+    out.push({ key: row.id, planId: row.id, row, type, cat: type, title: row.data.title, date: row.data.date ?? "",
       kind: label, written: Boolean(row.data.note), text: row.data.note || "" });
   }
   return out.sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
@@ -111,9 +112,10 @@ export function draftRows(ctx, { el, button, open, rerender }) {
     line = el("div", { class: "ss-row ss-draft" },
       el("div", { class: "ss-row-text" }, el("strong", {}, d.title),
         el("span", { class: "ss-draft-meta" },
+          catPill(d.cat),
           el("b", { class: `ss-state ${d.written ? "ss-written" : "ss-unwritten"}` }, d.written ? "Written" : "Not written yet"),
-          late ? `${d.kind} · target date passed` : d.kind)),
-      el("label", { class: "ss-target-label" }, el("span", {}, "Aim to post"), input),
+          late ? "target date passed" : null)),
+      el("label", { class: "ss-target-label" }, el("span", {}, "Aim", el("i", {}, " to post")), input),
       openButton,
       d.row ? removeButton(ctx, d, button, rerender) : null,
       body);
