@@ -250,11 +250,17 @@ const recapSchema = {
           w-full
           mx-auto
           px-6
-          pt-16
+          pt-8
           pb-12
         "
       >
 
+        <div class={["fn-a-hero", !images.cover && "fn-a-plain"].filter(Boolean).join(" ")}>
+          {images.cover && <img src={images.cover} alt={`${recap.title} — Event Recap`} />}
+          <div class="fn-a-title"><h1 class="font-serif">{recap.title}</h1></div>
+        </div>
+
+        <div class="mt-7">
         <a
           href="/event-recaps/"
           class="
@@ -271,11 +277,13 @@ const recapSchema = {
         >
           ← All Event Recaps
         </a>
+        </div>
+
 
 
         <div
           class="
-            mt-9
+            mt-6
             flex
             flex-wrap
             items-center
@@ -326,18 +334,7 @@ const recapSchema = {
         </div>
 
 
-        <h1
-          class="
-            font-serif
-            text-4xl
-            sm:text-5xl
-            text-brand-charcoal
-            leading-[1.12]
-            mt-6
-          "
-        >
-          {recap.title}
-        </h1>
+
 
 
         <p
@@ -424,47 +421,6 @@ const recapSchema = {
       </div>
 
     </header>
-
-
-
-    <!-- =====================================================
-         COVER IMAGE
-         ===================================================== -->
-
-    {
-      images.cover && (
-
-        <div
-          class="
-            max-w-5xl
-            w-full
-            mx-auto
-            px-6
-            pt-10
-          "
-        >
-
-          <figure>
-
-            <img
-              src={images.cover}
-              alt={`${recap.title} — Event Recap`}
-              class="
-                w-full
-                h-auto
-                max-h-[620px]
-                object-cover
-                border
-                border-brand-border
-              "
-            />
-
-          </figure>
-
-        </div>
-
-      )
-    }
 
 
 
