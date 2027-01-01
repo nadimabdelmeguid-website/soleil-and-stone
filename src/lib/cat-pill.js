@@ -12,6 +12,8 @@ const KINDS = {
   meetup: ["Meetup", '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a6 6 0 0 1 3 6"/>'],
   workshop: ["Workshop", '<path d="M14 6a4 4 0 0 0 5 5L9 21l-6-6L13 5z"/>'],
   "demo-day": ["Demo day", '<path d="M7 4l13 8-13 8z"/>'],
+  photo: ["Photo", '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/>'],
+  logo: ["Logo", '<path d="M12 3l9 9-9 9-9-9z"/>'],
   linkedin: ["LinkedIn post", '<path d="M6 10v9M6 5.5v.1M11 19v-9M11 13.5a3.5 3.5 0 0 1 7 0V19"/>'],
 };
 

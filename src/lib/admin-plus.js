@@ -3,6 +3,7 @@
 
 import { draftRows, loadDrafts } from "./drafts.js";
 import { catPill, eventKind } from "./cat-pill.js";
+import { swapped } from "./note-art.js";
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
@@ -662,8 +663,18 @@ function tagPlainRows() {
   });
 }
 
+// Photo cards: kind and status as the same pills as everywhere else.
+function tagMedia() {
+  $$("#media-grid .media-meta:not([data-ss-done])").forEach((meta) => {
+    const [kind, status] = meta.textContent.split("\u00b7").map((t) => t.trim().toLowerCase());
+    meta.dataset.ssDone = "1";
+    meta.replaceChildren(catPill(kind === "logo" ? "logo" : "photo"), el("span", { class: `status-pill ${status}` }, status));
+  });
+}
+
 function decorateRows() {
   tagPlainRows();
+  tagMedia();
   for (const [attr, list] of Object.entries(THUMB_KEYS)) {
     $$(`.content-row [${attr}]`).forEach((edit) => {
       const row = edit.closest(".content-row");
@@ -673,14 +684,15 @@ function decorateRows() {
       tagRow(row, list === "events" ? eventKind(record) : list === "recaps" ? "recap" : "field-note");
       const mediaId = record?.cover_media_id || record?.hero_media_id;
       const url = ctx.state.media.find((m) => String(m.id) === String(mediaId))?.public_url || record?.image_url;
-      row.prepend(url ? el("img", { class: "ss-row-img", src: url, alt: "", loading: "lazy" }) : el("span", { class: "ss-row-img", "aria-hidden": "true" }));
+      // Field Note rows show the same cover as the public page.
+      row.prepend(url ? el("img", { class: "ss-row-img", src: list === "fieldNotes" ? swapped(url) : url, alt: "", loading: "lazy" }) : el("span", { class: "ss-row-img", "aria-hidden": "true" }));
       row.addEventListener("click", (e) => { if (!e.target.closest("button, a, input, select")) edit.click(); });
     });
   }
 }
 
 function watchLists() {
-  ["events-list", "field-notes-list", "recaps-list", "communities-list", "organizations-list", "people-list"].forEach((id) => {
+  ["events-list", "field-notes-list", "recaps-list", "communities-list", "organizations-list", "people-list", "media-grid"].forEach((id) => {
     const list = document.getElementById(id);
     if (list) new MutationObserver(decorateRows).observe(list, { childList: true });
   });

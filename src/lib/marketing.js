@@ -69,10 +69,10 @@ function calendar() {
   const kindLabel = (e) => (e.kind === "note" ? `${e.name === "Recap" ? "Recap" : "Note"} live` : e.kind === "photo" ? "Photos" : e.fieldNote ? "LinkedIn: note" : "LinkedIn");
   // Phone cells are narrow, so the same words sit on two lines.
   const shortLabel = (e) => `${e.done ? "✓ " : ""}${kindLabel(e).replace(": ", "\n").replace(" live", "\nlive")}`;
-  const item = (e) => el("button", { type: "button", class: `mk-event mk-event-${e.kind}${e.fieldNote ? " mk-event-fieldnote" : ""}${e.done ? " mk-done" : ""}`, title: e.done ? `Posted: ${e.label}` : e.label, onclick: () => openItem(e) },
+  const item = (e) => el("button", { type: "button", class: `mk-event mk-event-${e.kind}${e.name === "Recap" ? " mk-event-recap" : ""}${e.fieldNote ? " mk-event-fieldnote" : ""}${e.done ? " mk-done" : ""}`, title: e.done ? `Posted: ${e.label}` : e.label, onclick: () => openItem(e) },
     el("b", {}, `${e.done ? "✓ Posted · " : ""}${kindLabel(e)}`), el("span", {}, ` ${e.label}`),
     el("i", { class: "mk-short" }, shortLabel(e)));
-  const legend = el("div", { class: "mk-legend" }, ...[["note", "Note live", "on the website"], ["post mk-event-fieldnote", "LinkedIn: note", "post about a note"], ["post", "LinkedIn", "other post"], ["photo", "Photos", "shots to take"]]
+  const legend = el("div", { class: "mk-legend" }, ...[["note", "Note live", "on the website"], ["note mk-event-recap", "Recap live", "on the website"], ["post mk-event-fieldnote", "LinkedIn: note", "post about a note"], ["post", "LinkedIn", "other post"], ["photo", "Photos", "shots to take"]]
     .map(([kind, name, what]) => el("span", {}, el("b", { class: `mk-event mk-event-${kind}` }, name), ` ${what}`)));
   const agenda = el("div", { class: "mk-agenda" });
   for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) {
