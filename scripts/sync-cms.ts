@@ -792,7 +792,9 @@ export const fieldworkIndustryLogos =
         FIELD_NOTES_DIR,
         `${note.slug}.md`
       ),
-      `${frontmatter}${placePhotos(note.content_markdown || "", (fieldNotePhotos as Record<string, any[]>)[note.slug])}\n`,
+      `${frontmatter}${placePhotos(note.content_markdown || "", (fieldNotePhotos as Record<string, any[]>)[note.slug])
+        // The homepage photo already shows twice (homepage and recap), so the note skips it.
+        .replace(/!\[[^\]]*\]\([^)]*03196124ac457697f71001b4085dc34b830fba6d[^)]*\)/g, "")}\n`,
       "utf8"
     );
   }
