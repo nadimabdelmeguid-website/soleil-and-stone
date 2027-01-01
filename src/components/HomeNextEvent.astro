@@ -9,25 +9,19 @@ const next = events
 const when = (options: Intl.DateTimeFormatOptions) =>
   new Date(`${next.startDate}T12:00:00Z`).toLocaleDateString("en-US", { ...options, timeZone: "UTC" });
 const title = next?.title.replace(/\s+[A-Z][a-z]{2}-\d{4}$/, "");
-const short = title?.replace(/^San Diego (County )?/, "");
 ---
 
 {next && (
   <div class="bg-white">
     <div class="max-w-6xl w-full mx-auto px-6 pt-4 sm:pt-6">
-      <a href={next.url} target="_blank" rel="noopener noreferrer"
-        class="sm:hidden flex items-center justify-between gap-3 rounded-full border border-brand-border bg-brand-cream pl-4 pr-2 py-1.5">
-        <span class="truncate text-[13px] text-brand-charcoal"><b class="text-brand-gold font-semibold">{when({ month: "short", day: "numeric" })}</b> · {short}</span>
-        <span class="shrink-0 rounded-full bg-brand-gold text-white px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] font-semibold">RSVP</span>
-      </a>
-      <div class="hidden sm:flex items-center justify-between gap-6 rounded-[14px] px-6 py-5" style="background:#16140f">
-        <div>
+      <div class="flex items-center justify-between gap-3 sm:gap-6 rounded-[14px] px-4 sm:px-6 py-4 sm:py-5" style="background:#16140f">
+        <div class="min-w-0">
           <span class="text-[10px] uppercase tracking-[0.2em] text-brand-gold font-semibold">Next Event</span>
-          <h2 class="font-serif text-2xl mt-1" style="color:#F6F1E6">{title}</h2>
-          <p class="text-sm font-light mt-1" style="color:#BDB6A6">{when({ weekday: "long", month: "long", day: "numeric" })} · {next.venue}</p>
+          <h2 class="font-serif text-lg sm:text-2xl leading-snug mt-1" style="color:#F6F1E6">{title}</h2>
+          <p class="text-xs sm:text-sm font-light mt-1" style="color:#BDB6A6">{when({ weekday: "long", month: "long", day: "numeric" })} · {next.venue}</p>
         </div>
         <a href={next.url} target="_blank" rel="noopener noreferrer"
-          class="shrink-0 rounded-full bg-brand-gold text-white px-7 py-3 text-[11px] uppercase tracking-[0.16em] font-semibold hover:opacity-85 transition-opacity">RSVP</a>
+          class="shrink-0 rounded-full bg-brand-gold text-white px-4 sm:px-7 py-3 text-[11px] uppercase tracking-[0.16em] font-semibold hover:opacity-85 transition-opacity">RSVP</a>
       </div>
     </div>
   </div>
