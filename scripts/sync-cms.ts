@@ -794,7 +794,9 @@ export const fieldworkIndustryLogos =
       ),
       `${frontmatter}${placePhotos(note.content_markdown || "", (fieldNotePhotos as Record<string, any[]>)[note.slug])
         // The homepage photo already shows twice (homepage and recap), so the note skips it.
-        .replace(/!\[[^\]]*\]\([^)]*03196124ac457697f71001b4085dc34b830fba6d[^)]*\)/g, "")}\n`,
+        .replace(/!\[[^\]]*\]\([^)]*03196124ac457697f71001b4085dc34b830fba6d[^)]*\)/g, "")
+        // Left over in the Mixer note: no Berg photo is used in it.
+        .replace(/^\*?Photography: Berg\*?[ \t]*$/m, (line: string) => note.slug.startsWith("what-hosting-the-mixer") ? "" : line)}\n`,
       "utf8"
     );
   }

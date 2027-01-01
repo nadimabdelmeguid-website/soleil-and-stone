@@ -1,14 +1,10 @@
-/* Adds the openly licensed photos listed in src/data/field-note-photos.json
-   into a Field Note body, spread between sections, each with its credit. */
+/* Adds the free-to-use photos (no credit needed) listed in src/data/field-note-photos.json
+   into a Field Note body, spread between sections. */
 const esc = (value) =>
   String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const link = (href, text) =>
-  href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>` : esc(text);
-
 const figure = (photo) =>
-  `<figure class="note-photo"><img src="${esc(photo.src)}" alt="${esc(photo.alt)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async" />` +
-  `<figcaption>Photo: ${link(photo.source, photo.credit)}, ${link(photo.licenseUrl, photo.license)}</figcaption></figure>`;
+  `<figure class="note-photo"><img src="${esc(photo.src)}" alt="${esc(photo.alt)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async" /></figure>`;
 
 export function placePhotos(markdown, photos = []) {
   if (!photos.length) return markdown;
