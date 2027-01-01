@@ -30,7 +30,10 @@ const publishedDate =
         "numeric",
 
       year:
-        "numeric"
+        "numeric",
+
+      timeZone:
+        "UTC"
     }
   );
 
@@ -55,7 +58,10 @@ const recommendedDate =
             "numeric",
 
           year:
-            "numeric"
+            "numeric",
+
+          timeZone:
+            "UTC"
         }
       )
     : null;
@@ -64,187 +70,34 @@ const recommendedDate =
 <article>
 
   <!-- =====================================================
-       ARTICLE HERO
+       ARTICLE HERO (same treatment as the homepage)
        ===================================================== -->
 
-  <header
-    class="
-      bg-brand-cream
-      border-b
-      border-brand-border
-    "
-  >
-
-    <div
-      class="
-        max-w-4xl
-        w-full
-        mx-auto
-        px-6
-        pt-16
-        pb-12
-        text-center
-      "
-    >
-
-      <a
-        href="/field-notes/"
-        class="
-          inline-flex
-          items-center
-          gap-2
-          text-[11px]
-          uppercase
-          tracking-[0.18em]
-          text-brand-slate
-          hover:text-brand-gold
-          transition-colors
-          mb-8
-        "
-      >
-        ← Back to Field Notes
-      </a>
-
-
-      <div
-        class="
-          text-[10px]
-          uppercase
-          tracking-[0.2em]
-          text-brand-gold
-          font-semibold
-          mb-5
-        "
-      >
-        {post.data.category}
+  <header class="bg-white border-b border-brand-border">
+    <div class="max-w-6xl w-full mx-auto px-6 pt-8 pb-10">
+      <div class:list={["fn-a-hero", { "fn-a-plain": !images.cover }]}>
+        {images.cover && (
+          <img src={images.cover} alt={`${post.data.title} — Field Note`} loading="eager" fetchpriority="high" />
+        )}
+        <div class="fn-a-title">
+          <span>{post.data.category}</span>
+          <h1 class="font-serif">{post.data.title}</h1>
+        </div>
       </div>
-
-
-      <h1
-        class="
-          font-serif
-          text-4xl
-          sm:text-5xl
-          lg:text-[3.7rem]
-          leading-[1.15]
-          tracking-wide
-          text-brand-charcoal
-          mb-6
-        "
-      >
-        {post.data.title}
-      </h1>
-
-
-      <p
-        class="
-          max-w-3xl
-          mx-auto
-          text-base
-          sm:text-lg
-          leading-relaxed
-          text-brand-slate
-          font-light
-          mb-8
-        "
-      >
+      <p class="max-w-[700px] mx-auto text-center text-base sm:text-lg leading-relaxed text-brand-slate font-light mt-7 mb-6">
         {post.data.description}
       </p>
-
-
-      <div
-        class="
-          flex
-          flex-wrap
-          items-center
-          justify-center
-          gap-x-3
-          gap-y-2
-          text-[10px]
-          uppercase
-          tracking-[0.15em]
-          text-brand-slate
-        "
-      >
-
-        <span>
-          {publishedDate}
-        </span>
-
-        <span class="text-brand-gold">
-          •
-        </span>
-
-        <span>
-          {readTime} min read
-        </span>
-
-        <span class="text-brand-gold">
-          •
-        </span>
-
-        <span>
-          By {post.data.author}
-        </span>
-
+      <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[10px] uppercase tracking-[0.15em] text-brand-slate">
+        <a href="/field-notes/" class="hover:text-brand-gold">← Field Notes</a>
+        <span class="text-brand-gold">•</span>
+        <span>{publishedDate}</span>
+        <span class="text-brand-gold">•</span>
+        <span>{readTime} min read</span>
+        <span class="text-brand-gold">•</span>
+        <span>By {post.data.author}</span>
       </div>
-
     </div>
-
   </header>
-
-
-
-  <!-- =====================================================
-       OPTIONAL COVER IMAGE
-       ===================================================== -->
-
-  {
-    images.cover && (
-
-      <section
-        class="
-          bg-white
-          border-b
-          border-brand-border
-        "
-      >
-
-        <div
-          class="
-            max-w-5xl
-            w-full
-            mx-auto
-            px-6
-            py-10
-            sm:py-12
-          "
-        >
-
-          <figure>
-
-            <img
-              src={images.cover}
-              alt={`${post.data.title} — Field Note`}
-              loading="eager"
-              fetchpriority="high"
-              class="
-                w-full
-                aspect-[16/9]
-                object-cover
-                border
-                border-brand-border
-              "
-            />
-
-          </figure>
-
-        </div>
-
-      </section>
-
-    )
-  }
 
 
 
@@ -413,6 +266,7 @@ const recommendedDate =
             gap-2
             px-5
             py-3
+            rounded-full
             border
             border-brand-charcoal
             text-brand-charcoal
@@ -437,6 +291,7 @@ const recommendedDate =
             gap-2
             px-5
             py-3
+            rounded-full
             bg-brand-charcoal
             text-white
             text-[11px]
@@ -504,11 +359,7 @@ const recommendedDate =
               mt-5
               p-7
               sm:p-8
-              border
-              border-brand-border
-              bg-white
-              hover:border-brand-gold/60
-              transition-colors
+              fn-next
             "
           >
 
@@ -540,7 +391,7 @@ const recommendedDate =
               </span>
 
 
-              <span class="text-brand-slate">
+              <span class="fn-next-soft">
                 {recommendedDate}
               </span>
 
@@ -565,7 +416,6 @@ const recommendedDate =
                     font-serif
                     text-2xl
                     sm:text-3xl
-                    text-brand-charcoal
                     leading-snug
                     mb-3
                     group-hover:text-brand-gold
@@ -579,7 +429,7 @@ const recommendedDate =
                 <p
                   class="
                     text-sm
-                    text-brand-slate
+                    fn-next-soft
                     leading-relaxed
                     font-light
                   "
@@ -783,6 +633,28 @@ const recommendedDate =
      ===================================================== -->
 
 <style is:global>
+  .fn-next { background: #16140f; color: #f3eee3; border-radius: 22px; }
+  .fn-next h2.font-serif { color: #f3eee3; }
+  .fn-next .fn-next-soft { color: #c9c2b3; }
+
+  .fn-a-hero { position: relative; border-radius: 18px; overflow: hidden; background: #16140f; height: 420px; }
+  .fn-a-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .fn-a-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(12,11,9,.9), rgba(12,11,9,0) 70%); }
+  .fn-a-title { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 18px; color: #F6F1E6; }
+  .fn-a-title span { display: block; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #D8B66A; font-weight: 600; margin-bottom: 10px; }
+  .fn-a-title h1.font-serif { font-size: 30px; line-height: 1.1; color: #F6F1E6; }
+  .fn-a-title h1 em, .fn-a-title h1 .accent { color: #D8B66A; }
+  .fn-a-plain { height: auto; min-height: 240px; }
+  .fn-a-plain::after { display: none; }
+  .fn-a-plain .fn-a-title { position: static; padding: 90px 22px 26px; }
+  @media (min-width: 640px) {
+    .fn-a-hero:not(.fn-a-plain) { height: 500px; }
+    .fn-a-title { left: 44px; right: 44px; bottom: 36px; }
+    .fn-a-title h1.font-serif { font-size: 48px; max-width: 860px; }
+  }
+
+  .field-note-body .note-photo img, .field-note-body img { border-radius: 18px; }
+
 
   .field-note-body {
     color: #4A505A;
@@ -814,6 +686,7 @@ const recommendedDate =
 
 
   .field-note-body h2 {
+    font-weight: 400;
     margin-top: 3.75rem;
     margin-bottom: 1.25rem;
     font-family:
@@ -984,9 +857,7 @@ const recommendedDate =
     width: 100%;
     height: auto;
     display: block;
-    border:
-      1px solid
-      #E8E5DA;
+    border-radius: 18px;
   }
 
 </style>
