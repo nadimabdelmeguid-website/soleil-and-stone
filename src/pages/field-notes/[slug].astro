@@ -116,7 +116,7 @@ const legacyImages =
 
 const images = {
   cover:
-    post.data.heroImage ||
+    noteArt(post).photo ||
     legacyImages.cover,
 
   gallery:

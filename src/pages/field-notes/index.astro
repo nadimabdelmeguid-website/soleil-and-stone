@@ -6,7 +6,7 @@ import {
 import BaseLayout
   from "../../layouts/BaseLayout.astro";
 
-import { noteArt, pullQuote }
+import { noteArt, cardArt, pullQuote }
   from "../../lib/note-art.js";
 
 
@@ -78,6 +78,8 @@ const filters = [
 
 const [lead, ...rest] = posts;
 const rail = rest.slice(0, 6);
+const pictured = new Set([lead, ...rail].filter(Boolean).map((post) => post.id));
+const thumb = (post) => (pictured.has(post.id) ? cardArt(post, "list") : noteArt(post).photo);
 const quoted = posts.find((post) => post.id === pullQuote.id);
 const minutes = (post) => post.data.readingMinutes ?? 1;
 
@@ -151,7 +153,7 @@ const minutes = (post) => post.data.readingMinutes ?? 1;
         {posts.map((post) => (
           <a class="fn-row field-note-item" data-category={post.data.categorySlug} href={`/field-notes/${post.id}/`}>
             <div class="fn-thumb">
-              {noteArt(post).photo && <img src={noteArt(post).photo} alt="" loading="lazy" />}
+              {thumb(post) && <img src={thumb(post)} alt="" loading="lazy" />}
             </div>
             <h3 class="font-serif">{post.data.title}</h3>
             <span>{post.data.category} →</span>
