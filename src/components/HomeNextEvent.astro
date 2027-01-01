@@ -14,14 +14,16 @@ const title = next?.title.replace(/\s+[A-Z][a-z]{2}-\d{4}$/, "");
 {next && (
   <div class="bg-white">
     <div class="max-w-6xl w-full mx-auto px-6 pt-4 sm:pt-6">
-      <div class="flex items-center justify-between gap-3 sm:gap-6 rounded-[14px] px-4 sm:px-6 py-4 sm:py-5" style="background:#16140f">
+      <div class="flex items-center justify-between gap-3 sm:gap-6 rounded-[14px] px-3.5 sm:px-6 py-2.5 sm:py-5" style="background:#16140f">
         <div class="min-w-0">
-          <span class="text-[10px] uppercase tracking-[0.2em] text-brand-gold font-semibold">Next Event</span>
-          <h2 class="font-serif text-lg sm:text-2xl leading-snug mt-1" style="color:#F6F1E6">{title}</h2>
-          <p class="text-xs sm:text-sm font-light mt-1" style="color:#BDB6A6">{when({ weekday: "long", month: "long", day: "numeric" })} · {next.venue}</p>
+          <span class="block text-[8px] sm:text-[10px] leading-none sm:leading-normal uppercase tracking-[0.2em] text-brand-gold font-semibold">Next Event</span>
+          <h2 class="font-serif text-[15px] sm:text-2xl leading-tight sm:leading-snug mt-1 truncate sm:whitespace-normal" style="color:#F6F1E6">{title}</h2>
+          <p class="text-[11px] sm:text-sm leading-tight sm:leading-normal font-light mt-0.5 sm:mt-1 truncate" style="color:#BDB6A6">
+            <span class="sm:hidden">{when({ weekday: "short", month: "short", day: "numeric" })}</span><span class="hidden sm:inline">{when({ weekday: "long", month: "long", day: "numeric" })}</span> · {next.venue}
+          </p>
         </div>
         <a href={next.url} target="_blank" rel="noopener noreferrer"
-          class="shrink-0 rounded-full bg-brand-gold text-white px-4 sm:px-7 py-3 text-[11px] uppercase tracking-[0.16em] font-semibold hover:opacity-85 transition-opacity">RSVP</a>
+          class="shrink-0 rounded-full bg-brand-gold text-white px-3.5 sm:px-7 py-2 sm:py-3 text-[10px] sm:text-[11px] uppercase tracking-[0.16em] font-semibold hover:opacity-85 transition-opacity">RSVP</a>
       </div>
     </div>
   </div>
