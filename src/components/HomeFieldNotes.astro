@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 
-import { noteArt } from "../lib/note-art.js";
+import { noteArt, cardArt } from "../lib/note-art.js";
 import { pickFieldNotes } from "../utils/pickFieldNotes.js";
 
 const picks = pickFieldNotes(await getCollection("fieldNotes"));
@@ -22,7 +22,7 @@ const date = (post) =>
 
       <div class="hfn-row" aria-label="Suggested field notes">
         {picks.map((post, i) => {
-          const art = noteArt(post);
+          const art = { ...noteArt(post), photo: cardArt(post, "home") };
           return (
             <a class="hfn-card" href={`/field-notes/${post.id}/`}>
               <div class="hfn-photo">
