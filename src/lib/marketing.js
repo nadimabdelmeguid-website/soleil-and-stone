@@ -87,7 +87,7 @@ function calendar() {
     grid, agenda);
 }
 
-function startNote(row) {
+export function startNote(row) {
   const d = row.data;
   if (isRecap(d)) {
     // He picks the event in the editor; the title is filled in for him.
@@ -184,6 +184,9 @@ function render() {
     el("div", { class: "filters mk-tabs" }, tab("calendar", "Calendar"), tab("posts", "Posts"), tab("strategy", "Strategy")),
     view === "calendar" ? calendar() : view === "posts" ? list() : strategy());
 }
+
+// Home changes target dates too; reload before the next look so old copies are never saved back.
+export function forgetPlan() { rows = null; }
 
 export function initMarketing(context) {
   if (ctx) return;

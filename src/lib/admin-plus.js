@@ -1,6 +1,8 @@
 // Home, autosaved drafts, instant publishing, shorter event form and picture pickers.
 // Layered on top of the existing admin: every original field keeps its id and behaviour.
 
+import { draftRows, loadDrafts } from "./drafts.js";
+
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
 const el = (tag, attrs = {}, ...children) => {
@@ -711,6 +713,7 @@ function renderHome() {
         ...shown.map((i) => row(i.title, `${EDITORS[TYPE[i.contentSection]].label} · missing ${i.missing.join(", ").toLowerCase()}`,
           button(/image|logo/i.test(i.missing[0]) ? "Add image" : "Fix", () => openAndFocus(TYPE[i.contentSection], i.id, FIELDS[i.contentSection][i.missing[0]])))),
         attention.length > 3 ? button(showAllAttention ? "Show fewer" : `Show all ${attention.length}`, () => { showAllAttention = !showAllAttention; renderHome(); }, "ss-link") : null) : null,
+      card("Drafts", ...draftRows(ctx, { el, button, open: (type, id) => EDITORS[type].open(id) })),
       coming.length ? card("Coming up", ...coming.map((c) => row(c.title, c.sub, button("Edit", () => EDITORS[c.type].open(c.id))))) : null,
     ].filter(Boolean));
     const count = $("#ss-home-count");
@@ -728,6 +731,7 @@ function setupHome() {
   const nav = $('[data-section="dashboard"]');
   if (nav) nav.replaceChildren(el("span", {}, "Home"));
   document.addEventListener("admin:rendered", renderHome);
+  nav?.addEventListener("click", () => loadDrafts(ctx).then(renderHome));
 }
 
 /* ---------------- Start ---------------- */
@@ -749,5 +753,6 @@ export function initAdminPlus(context) {
     setupPublishing();
   }
   renderHome();
+  loadDrafts(ctx).then(renderHome);
   initialStatus();
 }
