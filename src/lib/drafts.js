@@ -6,6 +6,7 @@ import { forgetPlan, startNote } from "./marketing.js";
 
 let rows = [];
 let failed = false;
+const reading = new Set(); // drafts whose text is open, kept across re-renders
 
 export async function loadDrafts(ctx) {
   const { data, error } = await ctx.supabase.from("marketing_plan").select("*");
@@ -27,14 +28,15 @@ export function listDrafts(state) {
       if (planned) used.add(planned.row.id);
       if (item.status !== "draft") continue;
       out.push({ key: item.id, id: item.id, type, title: item.title || `Untitled ${label}`, kind: label, written: true,
-        date: planned?.row.data.date ?? targets[item.id] ?? "", planId: planned?.row.id });
+        date: planned?.row.data.date ?? targets[item.id] ?? "", planId: planned?.row.id,
+        text: item.content_markdown || item.description || "" });
     }
   }
   for (const { row, type } of plan) {
     if (used.has(row.id)) continue;
     const label = type === "recap" ? "Recap" : "Field Note";
     out.push({ key: row.id, planId: row.id, row, type, title: row.data.title, date: row.data.date ?? "",
-      kind: label, written: Boolean(row.data.note) });
+      kind: label, written: Boolean(row.data.note), text: row.data.note || "" });
   }
   return out.sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
 }
@@ -80,6 +82,10 @@ function removeButton(ctx, draft, button, rerender) {
   return node;
 }
 
+// Draft text as plain reading text: links keep their words, markdown marks go.
+const plain = (text) => String(text || "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+  .replace(/^#+\s*/gm, "").replace(/\*\*/g, "").trim();
+
 export function draftRows(ctx, { el, button, open, rerender }) {
   const today = new Date().toLocaleDateString("en-CA");
   const drafts = listDrafts(ctx.state);
@@ -90,13 +96,28 @@ export function draftRows(ctx, { el, button, open, rerender }) {
     const input = el("input", { type: "date", class: "input ss-target", value: d.date, "aria-label": `Target date for ${d.title}` });
     input.addEventListener("change", () => { if (input.value >= "2026-01-01") saveDate(ctx, d, input.value); });
     const late = d.date && d.date < today;
-    return el("div", { class: "ss-row ss-draft" },
+    const edit = () => (d.row ? startNote(d.row) : open(d.type, d.id));
+    let line;
+    const body = d.written ? el("div", { class: "ss-read" },
+      el("p", {}, plain(d.text) || "This draft has no text yet."),
+      button("Edit this draft", edit)) : null;
+    const show = (on) => {
+      if (on) reading.add(d.key); else reading.delete(d.key);
+      line.classList.toggle("ss-open", on);
+      body.hidden = !on;
+      openButton.textContent = on ? "Close" : "Open";
+    };
+    const openButton = button(d.written || d.row ? "Open" : "Edit", () => (d.written ? show(body.hidden) : edit()));
+    line = el("div", { class: "ss-row ss-draft" },
       el("div", { class: "ss-row-text" }, el("strong", {}, d.title),
         el("span", { class: "ss-draft-meta" },
           el("b", { class: `ss-state ${d.written ? "ss-written" : "ss-unwritten"}` }, d.written ? "Written" : "Not written yet"),
           late ? `${d.kind} · target date passed` : d.kind)),
       el("label", { class: "ss-target-label" }, el("span", {}, "Aim to post"), input),
-      button(d.row ? "Open" : "Edit", () => (d.row ? startNote(d.row) : open(d.type, d.id))),
-      d.row ? removeButton(ctx, d, button, rerender) : null);
+      openButton,
+      d.row ? removeButton(ctx, d, button, rerender) : null,
+      body);
+    if (body) show(reading.has(d.key));
+    return line;
   });
 }
