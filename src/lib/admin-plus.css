@@ -59,3 +59,15 @@
 .ss-empty { margin: 0; font-size: 13px; color: #6b7079; }
 .ss-target-label { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #6b7079; }
 .ss-target { width: 160px; padding: 6px 8px; font-size: 13px; }
+.ss-draft-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ss-state { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.ss-written { background: #dcefdc; color: #1f5c2a; }
+.ss-unwritten { background: #fbe9c6; color: #7a4d00; }
+/* Phone: title and status on their own lines, then the date, then the buttons. */
+@media (max-width: 700px) {
+  .ss-row.ss-draft { flex-wrap: wrap; gap: 10px; padding: 14px 0; }
+  .ss-draft .ss-row-text { flex: 1 0 100%; }
+  .ss-draft .ss-row-text strong { font-size: 16px; }
+  .ss-draft .ss-target-label { flex: 1 0 100%; white-space: nowrap; }
+  .ss-draft .ss-target { flex: 1; width: auto; min-width: 0; }
+}
