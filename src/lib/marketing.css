@@ -53,3 +53,11 @@
 /* LinkedIn posts that share a Field Note stand out from other posts. */
 .mk-event-post.mk-event-fieldnote { background: #c7a25a; color: #17181a; }
 .mk-link { display: block; margin-top: 8px; font-size: 13px; overflow-wrap: anywhere; color: #22252a; }
+/* Legend and two-line phone labels, so each kind reads at a glance. */
+.mk-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 12px; font-size: 12px; color: #6b7079; }
+.mk-legend b { display: inline-block; cursor: default; font-size: 11px; padding: 3px 7px; margin-right: 2px; }
+@media (max-width: 700px) {
+  .mk-grid { gap: 2px; }
+  .mk-day { padding: 3px 1px; }
+  .mk-day .mk-short { white-space: pre-line; font-family: system-ui, -apple-system, Arial, sans-serif; font-size: 9.5px; line-height: 1.25; letter-spacing: -0.2px; }
+}

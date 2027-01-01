@@ -64,9 +64,15 @@ function calendar() {
   const openItem = (e) => (e.kind === "photo"
     ? document.getElementById(`mk-${e.date}`)?.scrollIntoView({ behavior: "smooth", block: "center" })
     : show("posts", e.id, e.target, "calendar"));
+  // One wording everywhere: what goes on the website, what goes on LinkedIn, what to photograph.
+  const kindLabel = (e) => (e.kind === "note" ? `${e.name === "Recap" ? "Recap" : "Note"} live` : e.kind === "photo" ? "Photos" : e.fieldNote ? "LinkedIn: note" : "LinkedIn");
+  // Phone cells are narrow, so the same words sit on two lines.
+  const shortLabel = (e) => `${e.done ? "✓ " : ""}${kindLabel(e).replace(": ", "\n").replace(" live", "\nlive")}`;
   const item = (e) => el("button", { type: "button", class: `mk-event mk-event-${e.kind}${e.fieldNote ? " mk-event-fieldnote" : ""}${e.done ? " mk-done" : ""}`, title: e.done ? `Posted: ${e.label}` : e.label, onclick: () => openItem(e) },
-    el("b", {}, `${e.done ? "✓ Posted · " : ""}${e.kind === "note" ? e.name : e.kind === "photo" ? "Photos" : e.fieldNote ? "Field Note post" : "LinkedIn"}`), el("span", {}, ` ${e.label}`),
-    el("i", { class: "mk-short" }, `${e.done ? "✓ " : ""}${e.kind === "photo" ? "Photo" : e.kind === "post" ? (e.fieldNote ? "Note post" : "Post") : e.name === "Recap" ? "Recap" : "Note"}`));
+    el("b", {}, `${e.done ? "✓ Posted · " : ""}${kindLabel(e)}`), el("span", {}, ` ${e.label}`),
+    el("i", { class: "mk-short" }, shortLabel(e)));
+  const legend = el("div", { class: "mk-legend" }, ...[["note", "Note live", "on the website"], ["post mk-event-fieldnote", "LinkedIn: note", "post about a note"], ["post", "LinkedIn", "other post"], ["photo", "Photos", "shots to take"]]
+    .map(([kind, name, what]) => el("span", {}, el("b", { class: `mk-event mk-event-${kind}` }, name), ` ${what}`)));
   const agenda = el("div", { class: "mk-agenda" });
   for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) {
     const iso = `${month}-${String(d).padStart(2, "0")}`;
@@ -89,7 +95,7 @@ function calendar() {
       el("button", { type: "button", class: "secondary-button", "aria-label": "Previous month", onclick: () => move(-1) }, "←"),
       el("h2", {}, new Date(y, m - 1, 15).toLocaleDateString("en-US", { month: "long", year: "numeric" })),
       el("button", { type: "button", class: "secondary-button", "aria-label": "Next month", onclick: () => move(1) }, "→")),
-    grid, agenda);
+    legend, grid, agenda);
 }
 
 export function startNote(row) {
